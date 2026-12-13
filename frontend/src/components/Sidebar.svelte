@@ -129,7 +129,7 @@
 
   .title {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -153,7 +153,7 @@
   .hint {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0;
     color: var(--text-dim);
   }
@@ -164,7 +164,7 @@
     align-items: center;
     gap: 4px;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0;
     color: var(--accent);
   }
@@ -179,7 +179,7 @@
   .add {
     flex: 0 0 auto;
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 4px;
     border: 1px solid var(--border-strong);
@@ -205,7 +205,7 @@
     background: none;
     border-radius: 4px;
     color: var(--text-dim);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1;
     cursor: pointer;
   }
@@ -239,7 +239,7 @@
   .leaf {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -248,7 +248,7 @@
 
   .count {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
   }

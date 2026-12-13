@@ -167,3 +167,24 @@ Decisions made after the spec was extracted; these override DESIGN-SPEC.md where
   and `⇧C` leaves it as well as entering it. The shell's second copy of escape, apply, zoom and
   the layout keys is gone: the action registry is the only dispatcher, so the command palette
   and the keys cannot disagree.
+
+- **2026-12-13 — The type scale steps up, and the quiet text tiers become readable.** The spec's
+  default was 11px with hints at 10px, and its three quietest text tiers sat at 2.8:1, 2.3:1 and
+  1.8:1 against chrome, which is the text that explains the keys. Every size moves up a step:
+  9 → 10.5, 9.5 → 11, 10 → 11.5, 10.5 → 12, 11 → 12.5, 11.5 and 12 → 13, 12.5 → 13.5, 13 → 14,
+  14 → 15, 15 → 16. The 26px headline, the families, weights and letter-spacing are unchanged,
+  and so are bar and row heights. Dark `--text-muted` is #959ba7, `--text-dim` #858a94 (5.0:1 on
+  chrome), `--text-faint` #7d828c (4.5:1) and `--text-ghost` #656b74 (3:1, since it marks what is
+  absent or empty); light `--text-dim` and `--text-faint` stay one value, now #696e7a (4.6:1), and
+  `--text-ghost` is #808692. `--text-dead` is decoration and keeps its value.
+
+- **2026-12-13 — A verdict reads from the tile, not only from its corner.** §4.1 drew the verdict
+  as a 10px word. A cut frame's photograph now drops to 40% opacity, and a keep or cut tile
+  carries the 3px top stripe a filmstrip frame already has, in `--keep` or `--cut`.
+
+- **2026-12-13 — The keys overlay is grouped, the status bar drops hints whole, the breadcrumb
+  keeps its end.** The overlay lists bindings under Move around, Judge, Rate, Select, Files, Find,
+  Folders and Window, in as many 300px columns as the window holds; a binding it has not heard of
+  goes under Other. A status-bar hint that does not fit is left out rather than cut mid-word. The
+  title bar shows the last three path segments behind an ellipsis, with the full path on the
+  title, because the folder you are in is the end of the path.

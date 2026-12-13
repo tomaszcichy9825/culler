@@ -158,8 +158,12 @@ function coldCard() {
   );
   eq(
     "card · eyebrow tracking is the hero 0.2em",
-    getComputedStyle(eyebrow).letterSpacing,
-    "2.2px",
+    // Measured against the eyebrow's own size, so the check is the tracking
+    // and not whatever the type scale happens to be.
+    Math.round(
+      (parseFloat(getComputedStyle(eyebrow).letterSpacing) / parseFloat(getComputedStyle(eyebrow).fontSize)) * 100,
+    ) / 100,
+    0.2,
   );
   eq(
     "card · headline names the volume",

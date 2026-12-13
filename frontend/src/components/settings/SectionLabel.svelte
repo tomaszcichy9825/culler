@@ -27,7 +27,7 @@
   }
 
   .title {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -46,7 +46,7 @@
 
   .hint {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
     white-space: nowrap;
   }

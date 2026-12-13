@@ -77,20 +77,20 @@
 
   h2 {
     margin: 0 0 4px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
   }
 
   .description {
     margin: 0 0 14px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     overflow-wrap: anywhere;
   }
 
   dl {
     margin: 0 0 14px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .row {
@@ -123,13 +123,13 @@
 
   .assure {
     margin: 0 0 6px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
   .warn {
     margin: 0 0 6px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--cut);
   }
 
@@ -142,7 +142,7 @@
 
   button {
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;

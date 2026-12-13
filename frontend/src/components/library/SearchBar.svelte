@@ -103,7 +103,7 @@
   .glyph {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--accent);
   }
 
@@ -116,7 +116,7 @@
     border-radius: 4px;
     background: var(--bg-field);
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
     outline: none;
   }
@@ -131,7 +131,7 @@
     align-items: center;
     gap: 5px;
     min-width: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
     overflow: hidden;
@@ -160,7 +160,7 @@
     border-radius: 4px;
     background: none;
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1;
     color: var(--text-dim);
     cursor: pointer;

@@ -541,7 +541,7 @@
     border-radius: 6px;
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     box-shadow: var(--shadow-dialog);
@@ -624,14 +624,14 @@
     background: var(--glass);
     border: 1px solid var(--border-strong);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
 
   .hints .chip {
     padding: 4px 8px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .chip .folder {
@@ -676,7 +676,7 @@
   :global(.leaflet-control-attribution) {
     background: var(--glass) !important;
     color: var(--text-dim) !important;
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     border: none !important;
   }
 
@@ -729,7 +729,7 @@
 
   :global(.pin .ct) {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-2);
     padding-right: 3px;

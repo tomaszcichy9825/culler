@@ -119,7 +119,7 @@
     padding: 0 14px;
     background: var(--bg-chrome);
     border-top: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 12.5px;
     min-width: 0;
   }
 
@@ -130,7 +130,7 @@
     gap: 6px;
     padding: 2px 7px;
     border-radius: 3px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     white-space: nowrap;
@@ -165,11 +165,14 @@
     color: var(--amber);
   }
 
+  /* A hint that does not fit wraps to a second line the bar's height hides,
+     so a narrow window drops whole hints instead of cutting one mid-word. */
   .hints {
     flex: 1 1 auto;
     display: flex;
-    align-items: center;
-    gap: 14px;
+    flex-wrap: wrap;
+    align-self: stretch;
+    column-gap: 14px;
     min-width: 0;
     overflow: hidden;
   }
@@ -178,7 +181,8 @@
      the word it explains. */
   .hint {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
+    line-height: 29px;
     white-space: nowrap;
   }
 
@@ -198,7 +202,7 @@
   }
 
   .count {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
   }

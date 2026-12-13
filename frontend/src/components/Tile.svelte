@@ -169,6 +169,21 @@
     opacity: 1;
   }
 
+  /* A cut has to read from the far side of the sheet, before the word in the
+     corner does: the photograph steps back and the tile takes the same top
+     stripe a filmstrip frame carries. Keeps get the stripe and stay lit. */
+  .tile[data-verdict="cut"] img.ready {
+    opacity: 0.4;
+  }
+
+  .tile[data-verdict="keep"] .overlay {
+    box-shadow: inset 0 3px 0 var(--keep);
+  }
+
+  .tile[data-verdict="cut"] .overlay {
+    box-shadow: inset 0 3px 0 var(--cut);
+  }
+
   /* Selection has to read from across the room: a wash over the whole
      thumbnail and a filled corner tick, not just a border. */
   .tile.selected .thumb::after {
@@ -188,7 +203,7 @@
     border-radius: 3px;
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     flex: 0 0 auto;
   }
@@ -222,7 +237,7 @@
   }
 
   .missing {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
     padding: 0 8px;
     max-width: 100%;
@@ -249,7 +264,7 @@
   .pair {
     display: inline-flex;
     gap: 2px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1;
   }
@@ -284,7 +299,7 @@
     border-radius: 2px;
     background: var(--amber);
     color: var(--on-accent);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     line-height: 1;
   }
@@ -294,7 +309,7 @@
   }
 
   .verdict {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -331,7 +346,7 @@
     gap: 6px;
     padding: 0 6px;
     background: var(--bg-tile);
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   /* The ellipsis has to live on the text's own box: a flex container will not
@@ -355,7 +370,7 @@
     border-radius: 2px;
     background: var(--accent-wash-16);
     color: var(--accent);
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;

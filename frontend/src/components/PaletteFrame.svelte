@@ -155,7 +155,7 @@
     padding: 9px 16px;
     border-top: 1px solid var(--border);
     background: var(--bg-raised);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
   }
 

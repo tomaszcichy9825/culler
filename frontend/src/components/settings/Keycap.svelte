@@ -36,7 +36,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font-family: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-2);
     white-space: nowrap;
@@ -46,7 +46,7 @@
     padding: 3px 8px;
     background: transparent;
     border: none;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--accent);
   }

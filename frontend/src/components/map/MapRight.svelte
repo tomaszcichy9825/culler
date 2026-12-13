@@ -189,7 +189,7 @@
 
   .stem {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--text);
     overflow: hidden;
@@ -204,7 +204,7 @@
   .here {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -221,7 +221,7 @@
     gap: 8px;
     padding-bottom: 7px;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -251,7 +251,7 @@
   .key {
     flex: 0 0 78px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -260,7 +260,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -281,7 +281,7 @@
     background: var(--bg-field);
     color: var(--text-muted);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
@@ -314,7 +314,7 @@
     display: block;
     padding-top: 3px;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
   }
 
@@ -364,7 +364,7 @@
     margin: 0;
     padding: 24px 12px;
     text-align: center;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-ghost);
   }
 </style>

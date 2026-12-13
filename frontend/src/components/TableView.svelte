@@ -567,7 +567,7 @@
     padding: 0 12px;
     background: var(--bg-chrome);
     border-bottom: 1px solid var(--border);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -616,7 +616,7 @@
     border-bottom: 1px solid var(--border-hair);
     background: transparent;
     font: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;
@@ -717,7 +717,7 @@
   }
   .c-verdict {
     flex: 0 0 var(--w-verdict);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
   }
 
@@ -748,7 +748,7 @@
   .half {
     padding: 2px 3px;
     border-radius: 2px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1;
   }
@@ -816,7 +816,7 @@
   }
 
   .name {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -829,7 +829,7 @@
 
   .badge {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -858,7 +858,7 @@
     align-items: center;
     gap: 8px;
     padding-bottom: 6px;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -875,7 +875,7 @@
     align-items: baseline;
     gap: 10px;
     min-height: 20px;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .k {

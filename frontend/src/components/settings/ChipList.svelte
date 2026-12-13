@@ -101,7 +101,7 @@
     border-radius: 5px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-2);
     white-space: nowrap;
   }
@@ -117,7 +117,7 @@
     background: none;
     color: var(--text-dim);
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
     cursor: pointer;
   }
@@ -140,7 +140,7 @@
     border: 1px dashed var(--border-strong);
     outline: none;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
   }
 
@@ -150,7 +150,7 @@
   }
 
   .note {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--gold);
   }
 </style>

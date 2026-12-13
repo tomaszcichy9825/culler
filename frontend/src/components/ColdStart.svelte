@@ -196,7 +196,7 @@
      appears in the cull screens. Never the UI accent — this marks the product,
      not something you can interact with. */
   .eyebrow {
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--brand);
@@ -217,7 +217,7 @@
 
   .meta {
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -238,7 +238,7 @@
   }
 
   .label {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -253,7 +253,7 @@
 
   .field {
     font: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     height: 26px;
     padding: 0 10px;
     border-radius: 6px;
@@ -316,7 +316,7 @@
     border-radius: 5px;
     background: var(--bg-kbd);
     color: var(--text-2);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
   }
 
@@ -327,7 +327,7 @@
 
   .step .name {
     flex: 0 0 auto;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text);
     white-space: nowrap;
   }
@@ -339,7 +339,7 @@
   .step .note {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;

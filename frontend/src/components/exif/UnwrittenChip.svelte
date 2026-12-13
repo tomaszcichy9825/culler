@@ -39,7 +39,7 @@
     padding: 3px 8px;
     border-radius: 4px;
     background: var(--gold-wash-16);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--gold);
     white-space: nowrap;
   }
@@ -57,7 +57,7 @@
     background: var(--keep);
     border: 1px solid var(--keep);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--on-accent);
     cursor: pointer;

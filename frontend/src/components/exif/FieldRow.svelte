@@ -117,7 +117,7 @@
   .mark {
     flex: 0 0 auto;
     width: 8px;
-    font-size: 8px;
+    font-size: 9.5px;
     line-height: 1;
     color: var(--gold);
   }
@@ -125,8 +125,8 @@
   .name {
     /* Sized for the 296px inspector pane rather than a full editor pane. */
     flex: 0 0 auto;
-    width: 88px;
-    font-size: 11px;
+    width: 96px;
+    font-size: 12.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -143,7 +143,7 @@
     border-radius: 3px;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     text-align: left;
     appearance: none;
@@ -204,7 +204,7 @@
   .was {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--cut);
     text-decoration: line-through;
     overflow: hidden;
@@ -214,7 +214,7 @@
 
   .lock {
     flex: 0 0 auto;
-    font-size: 9px;
+    font-size: 10.5px;
     opacity: 0.45;
   }
 </style>

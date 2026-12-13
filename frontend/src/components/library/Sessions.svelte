@@ -150,7 +150,7 @@
   .label {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -159,20 +159,20 @@
 
   .span {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-dim);
   }
 
   .count {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--text-dim);
   }
 
   .empty {
     margin: 6px 8px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-dim);
   }
 </style>

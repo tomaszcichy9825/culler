@@ -206,7 +206,7 @@
   }
 
   .eyebrow {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--brand);
@@ -214,7 +214,7 @@
 
   h2 {
     margin: 6px 0 0;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 600;
     letter-spacing: -0.2px;
     color: var(--text-hi);
@@ -222,7 +222,7 @@
 
   .path {
     margin: 3px 0 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -235,7 +235,7 @@
     align-items: center;
     gap: 8px;
     padding-bottom: 6px;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -269,7 +269,7 @@
   }
 
   .toggle-name {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-2);
   }
 
@@ -282,7 +282,7 @@
     background: var(--bg-field);
     font: inherit;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     outline: none;
   }
@@ -298,7 +298,7 @@
 
   .note {
     margin: 6px 0 0;
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.5;
     color: var(--text-ghost);
   }
@@ -313,7 +313,7 @@
     gap: 12px;
     height: 28px;
     border-top: 1px solid var(--border-hair);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
   }
 
@@ -345,7 +345,7 @@
     flex: 0 0 116px;
     text-align: right;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
   }
 
@@ -355,7 +355,7 @@
 
   .warn {
     margin: 8px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     color: var(--amber);
   }
@@ -365,7 +365,7 @@
     padding: 8px 10px;
     border-radius: 5px;
     background: var(--cut-wash-14);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--cut-text);
   }
 
@@ -409,7 +409,7 @@
 
   .done .summary {
     margin: 0;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--keep-text);
   }
 
@@ -431,7 +431,7 @@
     border: 1px solid var(--border);
     background: var(--bg-field);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     cursor: pointer;
   }
@@ -453,7 +453,7 @@
     border: 1px solid var(--keep-wash-20);
     background: var(--keep-wash-12);
     font: inherit;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--keep-text);
     cursor: pointer;
   }
@@ -489,14 +489,14 @@
     background: var(--bg-kbd);
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .empty {
     margin: 0;
     padding: 24px 0;
     text-align: center;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 </style>

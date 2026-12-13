@@ -179,21 +179,21 @@
     border-radius: 4px;
     background: var(--violet-wash-16);
     color: var(--violet);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
   }
 
   .query {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text-hi);
     white-space: pre;
   }
 
   .placeholder {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text-ghost);
   }
 
@@ -210,7 +210,7 @@
 
   .count {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -220,7 +220,7 @@
     border-radius: 4px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -239,7 +239,7 @@
   }
 
   .stitle {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -274,7 +274,7 @@
     border-radius: 3px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--text-dim);
   }
@@ -287,7 +287,7 @@
 
   .name {
     flex: 0 0 auto;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--text-2);
     white-space: nowrap;
   }
@@ -315,14 +315,14 @@
     flex: 0 0 auto;
     min-width: 34px;
     text-align: right;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
   }
 
   .none {
     margin: 0;
     padding: 18px 16px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 

@@ -71,7 +71,7 @@
 
   .lead {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 13.5px;
     line-height: 1.5;
     color: var(--text-hi);
     text-wrap: pretty;
@@ -79,7 +79,7 @@
 
   .note {
     margin: 9px 0 0;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.6;
     color: var(--text-muted);
     text-wrap: pretty;
@@ -97,7 +97,7 @@
     padding: 0 13px;
     border-radius: 5px;
     font: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     cursor: pointer;
   }
 

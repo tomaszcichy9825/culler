@@ -138,7 +138,7 @@
   }
 
   .eyebrow {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--brand);
@@ -146,7 +146,7 @@
 
   h2 {
     margin: 6px 0 0;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 600;
     letter-spacing: -0.2px;
     color: var(--text-hi);
@@ -155,7 +155,7 @@
   .path {
     margin: 3px 0 0;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -181,7 +181,7 @@
 
   .value {
     font-family: var(--font-mono);
-    font-size: 17px;
+    font-size: 18px;
     color: var(--text-hi);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -193,7 +193,7 @@
   }
 
   .key {
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -202,7 +202,7 @@
 
   .caveat {
     margin: 8px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
   }
 
@@ -246,7 +246,7 @@
     background: var(--accent);
     color: var(--on-accent);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
   }
 
@@ -263,13 +263,13 @@
   }
 
   .hero-name {
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--text-hi);
   }
 
   .hero-note {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -285,7 +285,7 @@
     align-items: center;
     gap: 8px;
     padding-bottom: 6px;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -319,7 +319,7 @@
     border-top: 1px solid var(--border-hair);
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;
@@ -328,7 +328,7 @@
   .row.head {
     height: 22px;
     border-top: none;
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -375,7 +375,7 @@
   .c-when {
     flex: 0 0 172px;
     text-align: right;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
   }
 
@@ -383,7 +383,7 @@
     margin: 0;
     padding: 24px 0;
     text-align: center;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 </style>

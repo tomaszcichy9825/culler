@@ -67,7 +67,7 @@
     align-self: center;
     width: 100%;
     text-align: center;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost, var(--text-dim));
   }
 </style>

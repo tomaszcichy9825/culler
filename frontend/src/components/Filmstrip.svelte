@@ -246,7 +246,7 @@
   }
 
   .missing {
-    font-size: 9px;
+    font-size: 10.5px;
     color: var(--text-dim);
     padding: 0 4px;
     max-width: 100%;
@@ -284,7 +284,7 @@
     left: 3px;
     display: inline-flex;
     gap: 2px;
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     line-height: 1;
   }
@@ -312,7 +312,7 @@
 
   .stem {
     min-width: 0;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;

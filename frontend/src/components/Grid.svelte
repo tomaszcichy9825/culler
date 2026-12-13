@@ -216,7 +216,7 @@
     height: 32px;
     padding: 0 14px;
     border-bottom: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
     overflow: hidden;
@@ -280,7 +280,7 @@
     background: var(--bg-kbd);
     color: var(--text-muted);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.4;
     cursor: pointer;
   }

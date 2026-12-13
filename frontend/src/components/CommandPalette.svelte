@@ -135,20 +135,20 @@
 <style>
   .prompt {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--accent);
   }
 
   .query {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text-hi);
     white-space: pre;
   }
 
   .placeholder {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text-ghost);
   }
 
@@ -165,7 +165,7 @@
 
   .count {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -175,7 +175,7 @@
     border-radius: 4px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -196,7 +196,7 @@
   }
 
   .stitle {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -225,7 +225,7 @@
 
   .icon {
     flex: 0 0 14px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -235,7 +235,7 @@
 
   .name {
     flex: 0 0 auto;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--text-2);
     white-space: nowrap;
   }
@@ -247,7 +247,7 @@
   .note {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-ghost);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -269,7 +269,7 @@
     border-radius: 3px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-2);
     white-space: nowrap;
@@ -278,7 +278,7 @@
   .none {
     margin: 0;
     padding: 18px 16px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 

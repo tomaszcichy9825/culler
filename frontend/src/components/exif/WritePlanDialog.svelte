@@ -128,13 +128,13 @@
   }
 
   .subject {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text-hi);
   }
 
   .tally {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -151,7 +151,7 @@
     gap: 10px;
     height: 28px;
     padding: 0 16px;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .sign {
@@ -194,7 +194,7 @@
 
   .method {
     flex: 0 0 74px;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-dim);
     text-align: right;
   }
@@ -206,7 +206,7 @@
   .empty {
     margin: 0;
     padding: 16px;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
   }
 
@@ -228,7 +228,7 @@
     display: flex;
     gap: 8px;
     margin: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     text-wrap: pretty;
   }
@@ -257,7 +257,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     cursor: pointer;
     appearance: none;
@@ -269,7 +269,7 @@
     background: var(--keep);
     border: 1px solid var(--keep);
     font: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--on-accent);
     cursor: pointer;
