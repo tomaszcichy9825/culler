@@ -12,7 +12,7 @@ import { advanceFocus } from "./actions";
 import { DecisionService } from "./bindings";
 import type { DestinationItem, GroupDTO, RatingItem, VerdictItem } from "./bindings";
 import type { RouteVerb } from "./destination";
-import { app } from "./state.svelte";
+import { app, groupKey } from "./state.svelte";
 import { clampMask, hasHalf, MAX_RATING, maskOf, toggled, verdictOf } from "./verdict";
 import type { Half, Mask, Verdict } from "./verdict";
 
@@ -124,7 +124,127 @@ function record(g: GroupDTO, v: Verdict, m: Mask) {
   g.verdict = v;
   g.mask = m;
   g.decision = legacyDecision(v, m);
+  // The store drops a frame's routing with its verdict — a frame nobody is
+  // keeping is not going anywhere — so the tile has to drop its chip too,
+  // rather than showing a destination the backend has already forgotten.
+  if (v === "") {
+    g.destination = "";
+    g.verb = "";
+  }
   queueVerdict(g);
+}
+
+/* ---- undo ----
+   A key pressed on the wrong frame is the commonest mistake in a cull, and it
+   is a decision, not a file operation: nothing has left the disk. So ⌘Z takes
+   back decisions first, one keystroke at a time, and only reaches for the
+   journal — the batches that did move files — once there are none left. */
+
+/** One frame's decision as it stood before a key changed it. */
+interface Before {
+  key: string;
+  verdict: string;
+  mask: string;
+  rating: number;
+  destination: string;
+  verb: string;
+}
+
+/** How many keystrokes can be taken back. */
+const HISTORY = 200;
+
+const past: Before[][] = [];
+const future: Before[][] = [];
+
+function snapshot(frames: GroupDTO[]): Before[] {
+  return frames
+    .filter((g) => g.hash !== "")
+    .map((g) => ({
+      key: groupKey(g),
+      verdict: g.verdict,
+      mask: g.mask,
+      rating: g.rating,
+      destination: g.destination ?? "",
+      verb: g.verb ?? "",
+    }));
+}
+
+/** commit files a keystroke's before-image once the keystroke changed something. */
+function commit(before: Before[]) {
+  if (before.length === 0) return;
+  past.push(before);
+  if (past.length > HISTORY) past.shift();
+  future.length = 0;
+}
+
+/**
+ * swap puts an entry's frames back the way it recorded them and returns the
+ * state they were in, which is the entry that undoes the swap. Frames are
+ * found by key in whatever the grid holds now, so an entry outlives the list
+ * being replaced under it; a frame that has since left — applied, moved, or in
+ * a folder no longer open — is skipped, and an entry with none left is null.
+ */
+function swap(entry: Before[]): Before[] | null {
+  const live = new Map(app.allGroups.map((g) => [groupKey(g), g]));
+  const now: Before[] = [];
+  let first = "";
+  for (const b of entry) {
+    const g = live.get(b.key);
+    if (g === undefined || g.hash === "") continue;
+    now.push(...snapshot([g]));
+    if (g.verdict !== b.verdict || g.mask !== b.mask) {
+      g.verdict = b.verdict;
+      g.mask = b.mask;
+      g.decision = legacyDecision(verdictOf(g), maskOf(g));
+      queueVerdict(g);
+    }
+    if (g.rating !== b.rating) {
+      g.rating = b.rating;
+      queueRating(g);
+    }
+    if ((g.destination ?? "") !== b.destination || (g.verb ?? "") !== b.verb) {
+      g.destination = b.destination;
+      g.verb = b.verb;
+      queueDestination(g);
+    }
+    if (first === "") first = b.key;
+  }
+  if (now.length === 0) return null;
+  // Focus goes to what changed, so the correction is seen rather than assumed.
+  const at = app.groups.findIndex((g) => groupKey(g) === first);
+  if (at >= 0) app.setFocus(at);
+  return now;
+}
+
+function step(from: Before[][], to: Before[][], word: string): boolean {
+  while (from.length > 0) {
+    const now = swap(from.pop() as Before[]);
+    if (now === null) continue;
+    to.push(now);
+    app.notify(`${word} · ${now.length} frame${now.length === 1 ? "" : "s"}`);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * forgetHistory drops every keystroke that can be taken back. A batch that
+ * moves files is a barrier: undo straight after it has to reverse the batch,
+ * not a key pressed before it, and the frames those keys judged may have left.
+ */
+export function forgetHistory() {
+  past.length = 0;
+  future.length = 0;
+}
+
+/** undoDecision takes back the last decision key. False when there is none left. */
+export function undoDecision(): boolean {
+  return step(past, future, "undone");
+}
+
+/** redoDecision puts back what undoDecision took off. */
+export function redoDecision(): boolean {
+  return step(future, past, "redone");
 }
 
 /** The mask a keep on this frame starts from, narrowed to the halves it has. */
@@ -152,11 +272,12 @@ function report(changed: number, unrecorded: number, refused: string): boolean {
  * setVerdict keeps or cuts whatever the current target is, and then moves on,
  * so a run of verdicts needs no navigation between them.
  *
- * Pressing the same verdict again on a single frame takes it back off. It is
- * the only way to undo a mis-press — nothing in the keymap clears a verdict —
- * and the focus has already moved on by then, so it only happens when the user
- * comes back to the frame deliberately. A selection sets rather than toggles,
- * so a mixed selection lands on one verdict instead of splitting further.
+ * Pressing the same verdict again on a single frame takes it back off, and
+ * moves on like any other verdict key: every key that judges the frame in
+ * front of you advances, so the hand never has to learn which ones do. A
+ * selection sets rather than toggles, so a mixed selection lands on one
+ * verdict instead of splitting further; clearVerdict is what takes a verdict
+ * off a selection.
  */
 export function setVerdict(v: "keep" | "cut") {
   const frames = targets();
@@ -164,6 +285,7 @@ export function setVerdict(v: "keep" | "cut") {
 
   const solo = app.selection.size === 0;
   const clearing = solo && frames.length === 1 && verdictOf(frames[0]) === v;
+  const before = snapshot(frames);
 
   let changed = 0;
   let unrecorded = 0;
@@ -178,9 +300,38 @@ export function setVerdict(v: "keep" | "cut") {
   }
 
   if (!report(changed, unrecorded, "")) return;
+  commit(before);
   // Through the shared stepper, so the advance follows the order on screen —
   // the table's sort included — exactly as the arrow keys do.
-  if (solo && !clearing) advanceFocus(1);
+  if (solo) advanceFocus(1);
+}
+
+/**
+ * clearVerdict takes the verdict off the current target — the one key that
+ * does so for a whole selection, where keep and cut set rather than toggle.
+ * Ratings stay: they judge the photograph, not the cull.
+ */
+export function clearVerdict() {
+  const frames = targets();
+  if (frames === null) return;
+
+  const solo = app.selection.size === 0;
+  const before = snapshot(frames);
+  let changed = 0;
+  let unrecorded = 0;
+  for (const g of frames) {
+    if (g.hash === "") {
+      unrecorded++;
+      continue;
+    }
+    if (verdictOf(g) === "") continue;
+    record(g, "", maskOf(g));
+    changed++;
+  }
+
+  if (!report(changed, unrecorded, changed === 0 ? "no verdict to clear" : "")) return;
+  commit(before);
+  if (solo) advanceFocus(1);
 }
 
 /**
@@ -189,6 +340,7 @@ export function setVerdict(v: "keep" | "cut") {
  * movement, no toggling: the caller said exactly what it means.
  */
 export function setVerdictFor(frames: GroupDTO[], v: "keep" | "cut") {
+  const before = snapshot(frames);
   let changed = 0;
   let unrecorded = 0;
   for (const g of frames) {
@@ -199,7 +351,7 @@ export function setVerdictFor(frames: GroupDTO[], v: "keep" | "cut") {
     record(g, v, v === "keep" ? startingMask(g) : maskOf(g));
     changed++;
   }
-  report(changed, unrecorded, "");
+  if (report(changed, unrecorded, "")) commit(before);
 }
 
 /**
@@ -207,13 +359,17 @@ export function setVerdictFor(frames: GroupDTO[], v: "keep" | "cut") {
  * judged yet this implies a keep: a mask says which halves a verdict holds on
  * to, so setting one without a verdict would mean nothing.
  *
- * The focus stays put. Unlike a verdict, adjusting the mask is a refinement of
- * the frame in front of you, usually straight after the key that judged it.
+ * On a single frame it moves on, exactly as keep and cut do: r on a fresh
+ * pair is the verdict "keep the JPEG", and a verdict key that stayed put while
+ * its neighbours advanced was the one the hand kept getting wrong. A frame it
+ * refuses — no such half — keeps the focus, since nothing was judged.
  */
 export function toggleMask(half: Half) {
   const frames = targets();
   if (frames === null) return;
 
+  const solo = app.selection.size === 0;
+  const before = snapshot(frames);
   let changed = 0;
   let unrecorded = 0;
   let refused = "";
@@ -242,7 +398,9 @@ export function toggleMask(half: Half) {
     changed++;
   }
 
-  report(changed, unrecorded, refused);
+  if (!report(changed, unrecorded, refused)) return;
+  commit(before);
+  if (solo) advanceFocus(1);
 }
 
 /**
@@ -260,6 +418,13 @@ export function toggleMask(half: Half) {
  * says so on the next frame rather than after the next reload. A cut keeps its
  * cut: the user typed that, and this did not.
  *
+ * This is the queued route — it waits for the apply. A move or copy that
+ * happens now is routeNow in actions.ts, and records nothing here.
+ *
+ * A destination written "./name" is a subfolder of wherever each frame already
+ * is, so it is spelled out per frame before it is recorded: the store and the
+ * apply only ever see the absolute folder.
+ *
  * It answers how many frames were routed, so the palette can say so and close.
  */
 export function setDestination(destination: string, verb: RouteVerb = ""): number {
@@ -267,6 +432,8 @@ export function setDestination(destination: string, verb: RouteVerb = ""): numbe
   if (frames === null) return 0;
 
   const solo = app.selection.size === 0;
+  const before = snapshot(frames);
+  const here = destination.startsWith("./");
   let changed = 0;
   let unrecorded = 0;
   for (const g of frames) {
@@ -274,7 +441,7 @@ export function setDestination(destination: string, verb: RouteVerb = ""): numbe
       unrecorded++;
       continue;
     }
-    g.destination = destination;
+    g.destination = here ? `${g.dir}${destination.slice(1)}` : destination;
     g.verb = destination === "" ? "" : verb;
     if (destination !== "" && verdictOf(g) === "") record(g, "keep", startingMask(g));
     queueDestination(g);
@@ -282,6 +449,7 @@ export function setDestination(destination: string, verb: RouteVerb = ""): numbe
   }
 
   if (!report(changed, unrecorded, "")) return 0;
+  commit(before);
   if (solo && destination !== "") advanceFocus(1);
   return changed;
 }
@@ -295,6 +463,7 @@ export function clearDestination(): number {
   const frames = targets();
   if (frames === null) return 0;
 
+  const before = snapshot(frames);
   let changed = 0;
   let unrecorded = 0;
   for (const g of frames) {
@@ -312,7 +481,7 @@ export function clearDestination(): number {
     app.notify("this frame is not going anywhere");
     return 0;
   }
-  report(changed, unrecorded, "");
+  if (report(changed, unrecorded, "")) commit(before);
   return changed;
 }
 
@@ -331,6 +500,7 @@ export function setRating(stars: number) {
   const solo = app.selection.size === 0;
   const clearing = stars !== 0 && solo && frames.length === 1 && frames[0].rating === stars;
   const value = clearing ? 0 : stars;
+  const before = snapshot(frames);
 
   let changed = 0;
   let unrecorded = 0;
@@ -344,7 +514,7 @@ export function setRating(stars: number) {
     changed++;
   }
 
-  report(changed, unrecorded, "");
+  if (report(changed, unrecorded, "")) commit(before);
 }
 
 export function message(err: unknown): string {

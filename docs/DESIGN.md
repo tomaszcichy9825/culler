@@ -168,26 +168,32 @@ Hard requirement: every action reachable without a mouse, and no modal that trap
 
 | Key | Action |
 |---|---|
-| `←` `→` `↑` `↓` / `h j k l` | move focus in grid |
-| `Tab` | toggle grid ↔ loupe |
-| `Space` | toggle selection of focused group |
+| `←` `→` `↑` `↓` | move focus (a whole row up and down on the contact sheet) |
 | `Shift`+arrows | extend selection from anchor |
+| `s` | toggle selection of focused frame |
 | `Cmd/Ctrl+A` | select all in current filter |
-| `Esc` | clear selection, or exit loupe |
-| `1` | keep all |
-| `2` | drop RAW, keep JPEG |
-| `3` | drop JPEG, keep RAW |
-| `4` | drop both |
-| `0` | clear decision |
-| `C` | copy destination palette |
-| `M` | move destination palette |
-| `Shift+C` / `Shift+M` then `1`–`9` | copy/move to MRU slot N, no confirmation |
-| `F` | filter palette (by kind, decision, rating, flag) |
-| `Z` | 1:1 zoom in loupe; hold to compare |
-| `Enter` | apply pending decisions |
-| `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` | undo / redo |
+| `Esc` | back out one level: palette, dialog, loupe, search, selection |
+| `k` / `x` | keep / cut |
+| `r` / `j` | keep or drop the RAW / JPEG half (implies a keep) |
+| `u` | clear the verdict, on the whole selection if there is one |
+| `1`–`5`, `0` | star rating / clear it |
+| `Space` | loupe overlay on the focused frame |
+| `Tab` | cycle the mode's sub-layouts (`Alt+1–3` jump) |
+| `Shift+C` | compare; the same chord leaves it |
+| `Z` | 1:1 zoom in the loupe |
+| `M` / `C` | move / copy palette: `Enter` does it now, `Shift+Enter` queues it for the apply |
+| `M` or `C`, then `1`–`9` | move/copy to destination slot N, now |
+| `F` | filter palette (by kind, verdict, rating) |
+| `/` | search the catalogue in place |
+| `Enter` | apply pending decisions (plan shown first) |
+| `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` | undo / redo (see R7) |
 | `Cmd/Ctrl+K` | command palette (everything, fuzzy-searchable) |
+| `Cmd/Ctrl+B` | show or hide the sidebar |
 | `?` | keymap overlay |
+
+Every key that judges the focused frame (`k`, `x`, `r`, `j`, `u`) advances focus, including the
+press that takes a verdict back off. Ratings do not: a rating is usually the first of two presses
+on the same frame. With a selection, nothing advances.
 
 Keymap must be remappable via config. The command palette is the escape hatch that guarantees
 R4 holds for any feature added later — if an action isn't in the palette, it doesn't ship.
@@ -231,8 +237,9 @@ Action target resolution:
 
 Rule 2 is what makes fast solo culling feel right: tap `2`, tap `2`, tap `4` and you're moving.
 
-Bulk actions must show a confirmation summary when the selection exceeds a configurable
-threshold (default 20) — but the confirmation is dismissible with `Enter`, keeping R4 intact.
+A move or copy of more frames than a configurable threshold (default 20) shows its plan first,
+confirmed with `Enter`, keeping R4 intact. Verdicts are never confirmed: they are decisions,
+undoable with one key, and nothing leaves the disk until the apply, which always shows its plan.
 
 A filter must be combinable with select-all, so "select every RAW-only frame with no decision
 and drop the RAW" is three keystrokes.
@@ -271,6 +278,20 @@ is the single most important reliability feature in the app. Build it before bui
 
 Sidecars follow their parent file on every verb, always.
 
+**Undo is nearest-first.** `Cmd/Ctrl+Z` takes back the last decision key (verdict, mask, rating,
+queued route) while any are left in the session; those are in memory and have moved nothing.
+With none left it reaches the journal. A batch this session wrote is reversed on that press. A
+batch from an earlier launch is named first (description, file count, date) and reversed only on
+a second press, because the journal outlives the launch and a stray undo must not bring back a
+cull from last month. Redo re-applies a decision undo took back; file batches have no redo.
+
+**Move and copy happen on request.** `ApplyService.Route` moves or copies named frames to a
+destination as one journal batch, without applying or recording any verdict. The frames travel
+whole (RAW, JPEG, sidecars) whatever their mask, and a moved frame's verdict, mask and rating
+are re-recorded at the place it lands. More frames than `bulkConfirmThreshold` show the plan
+first. The queued route (a destination recorded on the frame and carried out by the apply)
+remains for sorting a card in one pass.
+
 Collision policy on copy/move is explicit and configurable: `skip | rename-suffix | overwrite`,
 defaulting to `rename-suffix`. Never silently overwrite.
 
@@ -285,20 +306,29 @@ path, label, last_used_at, use_count, pinned (bool), slot (int 1-9, nullable)
 Behaviour:
 - The `C`/`M` palette lists pinned destinations first, then MRU by `last_used_at`, all
   fuzzy-searchable by typing. Typing a path that doesn't exist offers to create it.
+- `Enter` moves or copies the target frames now (R7). `Shift+Enter` records the route on the
+  frames and leaves the files for the apply.
+- While a path is being typed (anything with a separator or a `~`), the folder being typed into
+  is listed from the disk and `Tab` completes to the row under the cursor. This is the one place
+  the palette reads the filesystem, one listing per folder typed into, never per keystroke.
+  `Cmd/Ctrl+O` hands the choice to the native folder chooser.
+- A destination written `./name` is a subfolder of wherever each frame already is.
+- `Alt+1`–`9` binds the row under the cursor to that digit (`Alt+0` releases it), and
+  `Shift+Backspace` forgets a remembered destination.
 - Under the remembered ones, the palette suggests folders the library catalogue already holds,
   fuzzy-matched against the same typing. A folder under the configured library root is offered
   in its relative form (`2026/portraits`), so the destination means the same thing on every
   machine; anything else is offered as an absolute path. A typed path that is no folder anybody
   has is still a destination, shown as an explicit "create" row rather than treated as a match.
-  The list is a read of the catalogue — no folder is stat'd, none is created, and a session that
-  has never opened the catalogue does not open one to fill the palette.
+  The suggestions are a read of the catalogue — no folder is stat'd for them, none is created,
+  and a session that has never opened the catalogue does not open one to fill the palette.
 - The palette's text field is a real input: `←`/`→`, `⌥←`, `Home`/`End`, selection and paste are
   the field's, `↑`/`↓` walk the rows, `⏎` takes the row under the cursor.
-- The key chooses the verb, and it is stored per frame beside the destination: `M` records a
-  move, `C` records a copy, and one folder can be both. `Behaviour.MoveOnImport` is only the
+- The key chooses the verb: `M` moves, `C` copies. For a queued route it is stored per frame
+  beside the destination, and one folder can be both. `Behaviour.MoveOnImport` is only the
   fallback for a route that names no verb. See `docs/design/AMENDMENTS.md` (2026-08-10).
 - The nine most recent destinations auto-bind to slots 1–9 unless a slot is manually pinned.
-  `Shift+C` `3` copies to slot 3 immediately. This is the feature that makes repeat sorting fast.
+  `C` `3` copies to slot 3 immediately. This is the feature that makes repeat sorting fast.
 - Destinations support token templates expanded at execution time:
   `{date:2006-01-02}` `{camera}` `{lens}` `{stem}` `{ext}` `{shoot}` — Go time layout syntax.
   So a pinned destination can be `~/Pictures/{date:2006}/{date:2006-01-02}/` and stay useful forever.

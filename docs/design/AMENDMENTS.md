@@ -135,3 +135,35 @@ Decisions made after the spec was extracted; these override DESIGN-SPEC.md where
   on a real 228 MB TIFF: 4.8s to read over SMB and 394ms to decode and re-encode, once, for a
   3 KB thumbnail thereafter. The full-size view of a non-JPEG frame still passes the source
   through; only the grid is cached.
+
+- **2026-12-13 — Move and copy happen on `⏎`; routing through the apply is the second door.**
+  Moving five frames used to take three stages: route them in the palette, press `⏎` in the
+  grid, confirm a plan. And the plan was all or nothing, so the same `⏎` carried out every cut
+  on screen. The palette's `⏎` (and its digits, a click, and the native chooser on `⌘O`) now
+  calls `ApplyService.Route`, which moves or copies the target frames straight away as one
+  journal batch. It applies no verdict and records none: an undecided frame stays undecided.
+  Frames travel whole whatever their mask, because a mask is what a cull drops and a move that
+  honoured it stranded the masked half in the folder the frame had left. A moved frame's
+  verdict, mask and rating are written again at the place it lands, since the store keys on
+  where a frame is. More frames than `bulkConfirmThreshold` put the plan up first, which gives
+  that setting the meaning R6 always described. `⇧⏎` keeps the old behaviour (record the route,
+  let the apply carry it out), so a card can still be sorted in one pass. The palette also reads
+  the disk now, but only for a path being typed: one listing of the folder being typed into,
+  `⇥` to complete. `./name` means a subfolder beside each frame. `⌥1–9` binds a row to a digit
+  so it stops moving with recency, and `⇧⌫` forgets a remembered destination.
+
+- **2026-12-13 — Every verdict key advances; `u` clears; `⌘Z` undoes keys before batches.**
+  `k` and `x` moved on and `r` and `j` did not, although `r` on a fresh pair is the verdict
+  "keep the JPEG". All four advance now, and so does the press that takes a verdict back off.
+  `u` clears the verdict and is the only key that does so for a whole selection, where keep and
+  cut set rather than toggle. Clearing a verdict drops the frame's queued route on screen as it
+  always did in the store. `⌘Z` takes back decision keys first, one keystroke at a time, with
+  `⇧⌘Z` as their redo, and only then reaches the journal; a batch from an earlier launch is
+  named and needs a second press. "Pending" means frames an apply has work for (cuts, keeps
+  that drop a half, queued routes), so a sheet of plain keeps reads as finished instead of
+  showing "N pending" for ever. An apply that drops one half of a pair reports the frame as
+  reshaped rather than removed, and the grid rereads it instead of dropping it. `⌘B` toggles
+  the sidebar, which had lost its key to `s`. Compare reads its shared keys through the keymap
+  and `⇧C` leaves it as well as entering it. The shell's second copy of escape, apply, zoom and
+  the layout keys is gone: the action registry is the only dispatcher, so the command palette
+  and the keys cannot disagree.

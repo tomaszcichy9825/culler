@@ -2,6 +2,7 @@
   // Every binding the app is running with, read from the config rather than
   // hardcoded, so a remapped keymap documents itself.
 
+  import { actionOf } from "../lib/actions";
   import { formatChord } from "../lib/keymap";
   import { app } from "../lib/state.svelte";
 
@@ -12,12 +13,15 @@
     "focus-up",
     "focus-down",
     "cycle-layout",
+    "toggle-loupe",
     "zoom",
+    "enter-compare",
     "toggle-select",
     "select-all",
     "escape",
     "verdict-keep",
     "verdict-cut",
+    "verdict-clear",
     "mask-toggle-raw",
     "mask-toggle-jpeg",
     "rate-1",
@@ -34,11 +38,13 @@
     "focus-tree",
     "add-root",
     "copy-path",
-    "keymap-overlay",
-    "copy-palette",
     "move-palette",
+    "copy-palette",
     "filter-palette",
+    "search",
     "command-palette",
+    "open-settings",
+    "keymap-overlay",
   ];
 
   const labels: Record<string, string> = {
@@ -53,10 +59,11 @@
     "toggle-select": "toggle selection",
     "select-all": "select all",
     escape: "clear selection / leave loupe",
-    "verdict-keep": "keep the frame (again clears it)",
-    "verdict-cut": "cut the frame (again clears it)",
-    "mask-toggle-raw": "keep or drop the RAW half",
-    "mask-toggle-jpeg": "keep or drop the JPEG half",
+    "verdict-keep": "keep the frame, and move on (again clears it)",
+    "verdict-cut": "cut the frame, and move on (again clears it)",
+    "verdict-clear": "clear the verdict — the whole selection, if there is one",
+    "mask-toggle-raw": "keep or drop the RAW half, and move on",
+    "mask-toggle-jpeg": "keep or drop the JPEG half, and move on",
     "rate-1": "one star",
     "rate-2": "two stars",
     "rate-3": "three stars",
@@ -64,22 +71,19 @@
     "rate-5": "five stars",
     "rate-clear": "clear the rating",
     apply: "apply pending verdicts",
-    undo: "undo last batch",
-    redo: "redo",
+    undo: "undo — the last decision key, then the last batch of files",
+    redo: "redo a decision that undo took back",
     "toggle-sidebar": "show or hide the sidebar",
     "focus-path": "jump to the folder path box",
     "focus-tree": "jump to the folder tree (arrows move, ↩ opens)",
     "add-root": "add a folder to the sidebar",
     "copy-path": "copy the open folder's path",
     "keymap-overlay": "this overlay",
-    "copy-palette": "copy destinations",
-    "move-palette": "move destinations",
+    "copy-palette": "copy frames to a folder, now",
+    "move-palette": "move frames to a folder, now",
     "filter-palette": "filters",
     "command-palette": "command palette",
   };
-
-  /** v0.2 actions are listed so the keys are not a surprise when pressed. */
-  const later = new Set(["copy-palette", "move-palette", "filter-palette", "command-palette", "redo"]);
 
   let actions = $derived.by(() => {
     const known = Object.keys(app.keymap);
@@ -95,15 +99,16 @@
     <table>
       <tbody>
         {#each actions as action}
-          <tr class:later={later.has(action)}>
+          <tr>
             <td class="keys">
               {#each app.keymap[action] ?? [] as chord}
                 <kbd>{formatChord(chord)}</kbd>
               {/each}
             </td>
             <td class="label">
-              {labels[action] ?? action}
-              {#if later.has(action)}<span class="tag">v0.2</span>{/if}
+              <!-- An action added since this list was written is named by the
+                   registry rather than by its id. -->
+              {labels[action] ?? actionOf(action)?.label ?? action}
             </td>
           </tr>
         {/each}
@@ -146,10 +151,6 @@
     font-size: 12px;
   }
 
-  tr.later {
-    opacity: 0.5;
-  }
-
   td {
     padding: 4px 0;
     vertical-align: top;
@@ -177,13 +178,6 @@
     color: var(--text);
     font-family: inherit;
     font-size: 11px;
-  }
-
-  .tag {
-    margin-left: 6px;
-    font-size: 10px;
-    color: var(--text-dim);
-    white-space: nowrap;
   }
 
   .foot {

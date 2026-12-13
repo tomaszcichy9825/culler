@@ -3,14 +3,21 @@
   // decision and the disk. The panel takes no DOM focus: the global key layer
   // routes Enter and Esc to it while it is up, so nothing is ever trapped.
 
-  import { cancelApply, confirmApply, exportXMP, filterByVerdict } from "../lib/actions";
+  import { cancelApply, confirmApply, exportXMP, filterByVerdict, keyFor } from "../lib/actions";
   import { filterIsSet, filterSummary, palette } from "../lib/palette.svelte";
+  import { shell } from "../lib/shell.svelte";
   import { formatBytes } from "../lib/preview";
   import { app } from "../lib/state.svelte";
   import { PLAN_ORDER, PLAN_TERMS } from "../lib/verdict";
 
   let counts = $derived(app.verdictCounts);
+  /** Frames an apply has work for. A plain keep is judged, not pending. */
   let total = $derived(app.pending.length);
+  let judged = $derived(counts.keep + counts.cut);
+  /** What a move or copy would take: the selection, or the frame in focus. */
+  let movable = $derived(shell.mode === "cull" ? app.targets.length : 0);
+  /** Whether the plan on screen is a move or copy rather than an apply. */
+  let routing = $derived(app.planRoute);
   let filterVerdict = $derived(palette.filter.verdict);
 
   // A narrowing filter needs an escape hatch that survives everything: the
@@ -52,7 +59,7 @@
    */
   let applyLabel = $derived.by(() => {
     const p = app.applyProgress;
-    if (p === null) return "↩ — apply";
+    if (p === null) return `↩ — ${routing === null ? "apply" : routing.verb}`;
     if (p.phase === "planning") return "planning…";
     if (p.total > 0) return `applying… ${p.done}/${p.total}`;
     return "applying…";
@@ -60,10 +67,12 @@
 </script>
 
 <div class="bar">
-  {#if total === 0}
+  {#if judged === 0}
     <span class="muted">nothing judged yet</span>
   {:else}
-    <span class="count">{total} pending</span>
+    {#if total > 0}
+      <span class="count">{total} to apply</span>
+    {/if}
     <!-- The pills are the review list: clicking one shows just those frames
          in the grid; clicking the active one shows everything again. -->
     {#if counts.keep > 0}
@@ -89,7 +98,9 @@
     {#if routed > 0}
       <span class="chip routed">→ routed · {routed}</span>
     {/if}
-    <span class="muted">↩ to apply</span>
+    <!-- Only while there is work owed: keeps cost nothing on disk, so a sheet
+         of them is finished, and telling it to press ↩ was a lie. -->
+    <span class="muted">{total > 0 ? "↩ to apply" : "nothing to apply"}</span>
   {/if}
   <!-- Outside the pending guard on purpose: a filter can strand the grid on an
        empty set with nothing judged, and the way back has to be here for that. -->
@@ -106,6 +117,15 @@
        the title bar and the status bar now; this strip is only the pending
        decisions and the way to apply them. -->
   <span class="spacer"></span>
+  <!-- The pointer's way in to the two palettes, which were keys-only. -->
+  {#if movable > 0}
+    <button class="xmp" onclick={() => palette.show("move")} title="Move {movable} frame(s) to a folder ({keyFor('move-palette')})">
+      ⇢ Move…
+    </button>
+    <button class="xmp" onclick={() => palette.show("copy")} title="Copy {movable} frame(s) to a folder ({keyFor('copy-palette')})">
+      ⇉ Copy…
+    </button>
+  {/if}
   {#if app.folder !== null}
     <button class="xmp" onclick={() => void exportXMP()} disabled={app.busy} title="Write XMP sidecars for Lightroom and Bridge">
       ✧ Write XMP
@@ -115,8 +135,8 @@
 
 {#if app.plan}
   <div class="scrim">
-    <div class="panel" role="dialog" aria-label="Confirm apply">
-      <h2>Apply</h2>
+    <div class="panel" role="dialog" aria-label={routing === null ? "Confirm apply" : `Confirm ${routing.verb}`}>
+      <h2>{routing === null ? "Apply" : routing.verb === "move" ? "Move now" : "Copy now"}</h2>
       <p class="description">{app.plan.description}</p>
 
       {#if routes.length > 0}

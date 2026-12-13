@@ -55,16 +55,17 @@ This is code that deletes people's photographs, so:
 
 | Key | Action |
 |---|---|
-| `k` / `x` | keep / cut the frame |
-| `r` / `j` | scope the verdict to the RAW / JPEG half |
+| `k` / `x` | keep / cut the frame, and move on |
+| `r` / `j` | keep or drop the RAW / JPEG half, and move on |
+| `u` | clear the verdict, on the whole selection if there is one |
 | `1`–`5`, `0` | star rating / clear |
 | `Space` | loupe · `z` 1:1 zoom · `⇧C` compare |
 | `Tab` | cycle the mode's layouts |
 | `s`, `⌘A` | select, select all |
 | `Enter` | apply — the plan is shown first |
-| `⌘Z` | undo the last batch |
+| `⌘Z` | undo: the last decision key, then the last batch of files |
 | `/` | search the library · `f` filters |
-| `m` / `c` | move / copy to a destination |
+| `m` / `c` | move / copy to a folder, now · `⇧⏎` queues it for the apply |
 | `⌘S` | write drafted metadata |
 | `⌘K` | command palette · `?` the whole keymap |
 | `⌃1` `⌃2` `⌃3` | PHOTOS · MAP · IMPORT |

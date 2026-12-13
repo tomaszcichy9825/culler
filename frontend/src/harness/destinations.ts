@@ -23,10 +23,20 @@ import { flushSync, mount, unmount } from "svelte";
 import ApplyBar from "../components/ApplyBar.svelte";
 import MovePalette from "../components/MovePalette.svelte";
 import Tile from "../components/Tile.svelte";
-import type { DestinationDTO, GroupDTO, LibraryFolderDTO, PlanDTO } from "../lib/bindings";
+import { confirmApply } from "../lib/actions";
+import type { BatchDTO, DestinationDTO, GroupDTO, LibraryFolderDTO, PlanDTO } from "../lib/bindings";
+import { clearVerdict, redoDecision, setVerdict, toggleMask, undoDecision } from "../lib/decisions";
 import { expandTemplate, formatDate, resolve } from "../lib/destination";
-import { destinationPort, destinations, leafOf, libraryFolderPort, palette } from "../lib/palette.svelte";
+import {
+  destinationPort,
+  destinations,
+  leafOf,
+  libraryFolderPort,
+  palette,
+  routePort,
+} from "../lib/palette.svelte";
 import { app } from "../lib/state.svelte";
+import { actionable } from "../lib/verdict";
 
 interface Result {
   name: string;
@@ -191,6 +201,50 @@ libraryFolderPort.list = (limit: number) => {
   return Promise.resolve({ root: LIBRARY, folders: catalogue.slice(0, limit) });
 };
 
+/* ---- a fake backend for moving and copying now ---- */
+
+/** Every move or copy the palette asked for, in order. */
+const routed: { stems: string[]; dest: string; verb: string }[] = [];
+let plans = 0;
+
+routePort.run = (refs, dest, verb): Promise<BatchDTO> => {
+  routed.push({ stems: refs.map((r) => r.stem), dest, verb });
+  const keys = refs.map((r) => ({ dir: r.dir, stem: r.stem, hash: r.hash }));
+  return Promise.resolve({
+    id: `batch-${routed.length}`,
+    time: "",
+    description: `${verb === "move" ? "Move" : "Copy"} to ${dest} (${refs.length} frames)`,
+    actions: [],
+    // A move takes the frames out of the folder; a copy leaves them.
+    removed: verb === "move" ? keys : [],
+    unrouted: [],
+    reshaped: [],
+  });
+};
+routePort.plan = (refs, dest, verb): Promise<PlanDTO> => {
+  plans++;
+  return Promise.resolve({
+    description: `${verb} to ${dest} (${refs.length} frames)`,
+    actions: [],
+    counts: {},
+    destinations: [{ path: dest, verb, frames: refs.length, files: refs.length * 3, bytes: 0 }],
+    totalBytes: 0,
+  });
+};
+
+/** The folders the fake disk holds, by parent. Anything else does not exist. */
+const disk: Record<string, string[]> = {
+  "/library/2026": ["keepers", "portraits"],
+  "/library/2026/portraits": [],
+};
+routePort.dirs = (path) => {
+  const names = disk[path];
+  if (names === undefined) return Promise.reject(new Error(`list ${path}: no such folder`));
+  return Promise.resolve(names.map((name) => ({ name, path: `${path}/${name}`, hasDirs: false })));
+};
+let picked = "";
+routePort.pick = () => Promise.resolve(picked);
+
 /* ---- frames ---- */
 
 function frame(n: number, over: Partial<GroupDTO> = {}): GroupDTO {
@@ -220,7 +274,10 @@ function frame(n: number, over: Partial<GroupDTO> = {}): GroupDTO {
 function loadFrames() {
   const groups = [frame(1), frame(2), frame(3), frame(4)];
   app.allGroups = groups;
-  app.groups = groups;
+  // The same proxied frames, as the app's filter effect hands them on: a
+  // second proxy over the raw array would not see writes made through the
+  // first, which is not a state the app can be in.
+  app.groups = app.allGroups;
   app.focusIndex = 0;
   app.clearSelection();
   app.scanning = null;
@@ -428,24 +485,45 @@ async function run() {
   await settle();
   eq("keys · and backspace takes it back", palette.query, "port");
 
-  /* ---- ⏎ takes the suggestion ---- */
+  /* ---- ⏎ moves the frames now ---- */
 
   press("Enter");
   await settle();
-  eq("assign · the focused frame is routed to the library folder", app.groups[0].destination, "2026/portraits");
-  eq("assign · a destination implies a keep", app.groups[0].verdict, "keep");
-  eq("assign · focus advances, as a verdict does", app.focusIndex, 1);
-  eq("assign · the palette closes", palette.open, false);
+  eq("now · ⏎ asks the backend to move the focused frame there", routed.at(-1), {
+    stems: ["DSCF1201"],
+    dest: "2026/portraits",
+    verb: "move",
+  });
+  eq("now · the moved frame leaves the sheet", app.allGroups.map((g) => g.stem), ["DSCF1202", "DSCF1203", "DSCF1204"]);
   check(
-    "assign · the destination is remembered",
-    service.calls.includes("use 2026/portraits"),
-    service.calls.join(", "),
+    "now · and no frame was judged by being moved",
+    app.allGroups.every((g) => g.verdict === "" && g.destination === ""),
   );
-  eq("assign · nothing else was routed", app.groups[1].destination, "");
+  eq("now · the palette closes", palette.open, false);
+  check("now · the destination is remembered", service.calls.includes("use 2026/portraits"), service.calls.join(", "));
+  closePalette();
+
+  /* ---- ⇧⏎ queues the route for the apply instead ---- */
+
+  loadFrames();
+  openPalette();
+  await settle();
+  type("port");
+  await settle();
+  const before_queue = routed.length;
+  press("Enter", { shiftKey: true });
+  await settle();
+  eq("queue · ⇧⏎ records the route on the frame", app.groups[0].destination, "2026/portraits");
+  eq("queue · a queued destination implies a keep", app.groups[0].verdict, "keep");
+  eq("queue · focus advances, as a verdict does", app.focusIndex, 1);
+  eq("queue · the palette closes", palette.open, false);
+  eq("queue · and nothing was moved", routed.length, before_queue);
+  eq("queue · nothing else was routed", app.groups[1].destination, "");
   closePalette();
 
   /* ---- a path that is not a folder anybody has is still a destination ---- */
 
+  loadFrames();
   app.setFocus(0);
   openPalette();
   await settle();
@@ -461,11 +539,47 @@ async function run() {
   );
   press("Enter");
   await settle();
-  eq("create · ⏎ routes exactly there", app.groups[0].destination, "/library/2026/wildlife");
+  eq("create · ⏎ sends the frame exactly there", routed.at(-1)?.dest, "/library/2026/wildlife");
+  closePalette();
+
+  /* ---- a path is completed from the disk ---- */
+
+  loadFrames();
+  openPalette();
+  await settle();
+  type("/library/2026/po");
+  await settle();
+  eq("disk · the folder being typed into is read off the disk", rowPaths().slice(0, 2), [
+    "/library/2026/po",
+    "/library/2026/portraits",
+  ]);
+  eq("disk · what the disk has is told apart from what would be created", rowKinds().slice(0, 2), ["create", "disk"]);
+  press("Tab");
+  await settle();
+  eq("disk · ⇥ completes to the folder the disk offers", palette.query, "/library/2026/portraits/");
+  eq("disk · a completed folder is not offered as a create", rowKinds()[0], "disk");
+  eq("disk · and loses the slash before it is used", rowPaths()[0], "/library/2026/portraits");
+  press("Escape");
+  await settle();
+  closePalette();
+
+  /* ---- ./ is a subfolder of wherever the frames are ---- */
+
+  loadFrames();
+  openPalette();
+  await settle();
+  type("./selects");
+  await settle();
+  eq("here · the preview lands beside the frame", text(host!.querySelector(".dest .folder")), `${DIR}/selects`);
+  eq("here · and says so", text(host!.querySelector(".dest .shape")), "beside each frame");
+  press("Enter");
+  await settle();
+  eq("here · the backend is handed the relative form to resolve per frame", routed.at(-1)?.dest, "./selects");
   closePalette();
 
   /* ---- templates ---- */
 
+  loadFrames();
   app.setFocus(0);
   openPalette();
   await settle();
@@ -492,36 +606,45 @@ async function run() {
   openPalette("copy");
   await settle();
   eq("verb · the title states the verb and the count", text(host!.querySelector(".title")), "copy 2 frames to…");
-  eq("verb · and so does the confirm", text(host!.querySelector(".primary")), "copy ⏎");
+  eq("verb · and so does the confirm", text(host!.querySelector(".primary")), "copy now ⏎");
   closePalette();
   app.clearSelection();
 
   openPalette("move");
   await settle();
   eq("verb · a move palette says move", text(host!.querySelector(".title")), "move 1 frame to…");
-  eq("verb · on the confirm too", text(host!.querySelector(".primary")), "move ⏎");
+  eq("verb · on the confirm too", text(host!.querySelector(".primary")), "move now ⏎");
   closePalette();
 
-  /* ---- and the verb is recorded, not just displayed ---- */
+  /* ---- and the verb is what happens, not just what is displayed ---- */
 
-  // The key that opened the palette is the decision: c records a copy and m
-  // records a move, per frame, so one folder can hold frames arriving both
-  // ways and the apply does what was asked on each.
   loadFrames();
   app.setFocus(0);
   openPalette("copy");
   await settle();
   press("Enter");
   await settle();
-  eq("verb · a copy palette records a copy", app.groups[0].verb, "copy");
+  eq("verb · a copy palette copies", routed.at(-1)?.verb, "copy");
+  eq("verb · and a copy leaves every frame where it is", app.allGroups.length, 4);
+  closePalette();
+
+  // Queued, the key that opened the palette is recorded per frame, so one
+  // folder can hold frames arriving both ways and the apply does what was
+  // asked on each.
+  app.setFocus(0);
+  openPalette("copy");
+  await settle();
+  press("Enter", { shiftKey: true });
+  await settle();
+  eq("verb · a queued copy records a copy", app.groups[0].verb, "copy");
   closePalette();
 
   app.setFocus(1);
   openPalette("move");
   await settle();
-  press("Enter");
+  press("Enter", { shiftKey: true });
   await settle();
-  eq("verb · a move palette records a move", app.groups[1].verb, "move");
+  eq("verb · a queued move records a move", app.groups[1].verb, "move");
   eq("verb · the frame beside it keeps its own", app.groups[0].verb, "copy");
   closePalette();
 
@@ -534,9 +657,11 @@ async function run() {
   await settle();
   eq("verb · clearing the routing clears the verb", app.groups[1].verb, "");
   eq("verb · and the destination", app.groups[1].destination, "");
+  eq("clear · but leaves the verdict", app.groups[1].verdict, "keep");
+  eq("clear · the palette closes", palette.open, false);
   closePalette();
 
-  /* ---- a digit routes straight there ---- */
+  /* ---- a digit sends the frames straight there ---- */
 
   loadFrames();
   app.setFocus(1);
@@ -545,13 +670,17 @@ async function run() {
   const onTwo = destinations.forDigit(2);
   press("2");
   await settle();
-  eq("slot · a digit routes the focused frame", app.groups[1].destination, onTwo?.path);
-  eq("slot · and advances focus", app.focusIndex, 2);
+  eq("slot · a digit moves the focused frame", routed.at(-1), {
+    stems: ["DSCF1202"],
+    dest: onTwo?.path,
+    verb: "move",
+  });
   eq("slot · the palette closes", palette.open, false);
   closePalette();
 
-  /* ---- a digit routes a whole selection ---- */
+  /* ---- a digit takes a whole selection ---- */
 
+  loadFrames();
   app.setFocus(2);
   app.toggleSelect();
   app.setFocus(3);
@@ -561,25 +690,145 @@ async function run() {
   const onOne = destinations.forDigit(1);
   press("1");
   await settle();
-  eq("slot · the whole selection goes", [app.groups[2].destination, app.groups[3].destination], [
-    onOne?.path,
-    onOne?.path,
-  ]);
-  eq("slot · a selection does not move the focus", app.focusIndex, 3);
+  eq("slot · the whole selection goes", routed.at(-1), {
+    stems: ["DSCF1203", "DSCF1204"],
+    dest: onOne?.path,
+    verb: "move",
+  });
   closePalette();
 
-  /* ---- 0 clears ---- */
+  /* ---- a digit pressed before the list has arrived waits for it ---- */
 
-  app.clearSelection();
-  app.setFocus(2);
+  loadFrames();
+  destinations.loaded = false;
+  destinations.rows = [];
+  openPalette();
+  press("1");
+  await settle();
+  eq("slot · a digit that beats the list still finds its folder", routed.at(-1)?.stems, ["DSCF1201"]);
+  closePalette();
+
+  /* ---- more frames than the threshold put the plan up first ---- */
+
+  loadFrames();
+  app.bulkConfirmThreshold = 1;
+  app.setFocus(0);
+  app.toggleSelect();
+  app.setFocus(1);
+  app.toggleSelect();
   openPalette();
   await settle();
-  press("0");
+  const before_bulk = routed.length;
+  press("1");
   await settle();
-  eq("clear · 0 takes the routing off", app.groups[2].destination, "");
-  eq("clear · but leaves the verdict", app.groups[2].verdict, "keep");
-  eq("clear · the palette closes", palette.open, false);
+  eq("bulk · over the threshold nothing moves yet", routed.length, before_bulk);
+  check("bulk · the plan is asked for and put up", plans > 0 && app.plan !== null && app.planRoute !== null);
+  await confirmApply();
+  await settle();
+  eq("bulk · confirming it runs the move", routed.at(-1)?.stems, ["DSCF1201", "DSCF1202"]);
+  check("bulk · and takes the plan down", app.plan === null && app.planRoute === null);
+  app.bulkConfirmThreshold = 20;
   closePalette();
+
+  /* ---- a row can be nailed to a digit, and forgotten ---- */
+
+  loadFrames();
+  openPalette();
+  await settle();
+  const top = rowPaths()[0] ?? "";
+  press("5", { altKey: true, code: "Digit5" });
+  await settle();
+  check("bind · ⌥digit binds the row under the cursor", service.calls.includes(`bind ${top} 5`), service.calls.join(", "));
+  eq("bind · and the row carries that digit from then on", destinations.forDigit(5)?.path, top);
+  eq("bind · binding moves nothing", palette.open, true);
+  press("Backspace", { shiftKey: true });
+  await settle();
+  check("forget · ⇧⌫ forgets the row under the cursor", service.calls.includes(`forget ${top}`), service.calls.join(", "));
+  // A folder the catalogue also holds may still be suggested; what has to go
+  // is the remembered row.
+  const stillRemembered = [...host!.querySelectorAll('.row[data-kind="remembered"]')].map((r) =>
+    r.getAttribute("data-destination"),
+  );
+  check("forget · and it leaves the remembered list", !stillRemembered.includes(top), stillRemembered.join(", "));
+  closePalette();
+
+  /* ---- the native chooser is one key away ---- */
+
+  loadFrames();
+  openPalette("copy");
+  await settle();
+  picked = "/Volumes/Backup/selects";
+  press("o", { metaKey: true });
+  await settle();
+  eq("browse · the folder the chooser returns is where the frames go", routed.at(-1), {
+    stems: ["DSCF1201"],
+    dest: "/Volumes/Backup/selects",
+    verb: "copy",
+  });
+  closePalette();
+
+  /* ---- every verdict key moves on ---- */
+
+  loadFrames();
+  toggleMask("r");
+  eq("keys · r on a fresh pair keeps the JPEG", [app.groups[0].verdict, app.groups[0].mask], ["keep", "j"]);
+  eq("keys · and moves on, as k and x do", app.focusIndex, 1);
+  setVerdict("cut");
+  eq("keys · x moves on", app.focusIndex, 2);
+  app.setFocus(1);
+  setVerdict("cut");
+  eq("keys · x again clears the cut", app.groups[1].verdict, "");
+  eq("keys · and clearing moves on too", app.focusIndex, 2);
+
+  /* ---- a verdict comes off a whole selection ---- */
+
+  for (const i of [0, 1, 2]) {
+    app.setFocus(i);
+    app.toggleSelect();
+  }
+  setVerdict("cut");
+  eq("clear · a selection takes one verdict", app.groups.slice(0, 3).map((g) => g.verdict), ["cut", "cut", "cut"]);
+  clearVerdict();
+  eq("clear · u takes it off all of them", app.groups.slice(0, 3).map((g) => g.verdict), ["", "", ""]);
+
+  /* ---- ⌘Z takes back decisions before it reaches the journal ---- */
+
+  check("undo · there is a decision to take back", undoDecision());
+  eq("undo · the cleared cuts are back", app.groups.slice(0, 3).map((g) => g.verdict), ["cut", "cut", "cut"]);
+  undoDecision();
+  eq("undo · and a second press goes one keystroke further", app.groups.slice(0, 3).map((g) => [g.verdict, g.mask]), [
+    ["keep", "j"],
+    ["", "rj"],
+    ["", "rj"],
+  ]);
+  redoDecision();
+  eq("undo · redo puts the keystroke back", app.groups.slice(0, 3).map((g) => g.verdict), ["cut", "cut", "cut"]);
+  app.clearSelection();
+
+  // Clearing a verdict drops the routing with it, on the tile as in the store.
+  loadFrames();
+  app.groups[0].verdict = "keep";
+  app.groups[0].destination = "/library/2026/keepers";
+  app.groups[0].verb = "move";
+  clearVerdict();
+  eq("clear · a cleared frame is going nowhere", [app.groups[0].destination, app.groups[0].verb], ["", ""]);
+
+  /* ---- what an apply has work for ---- */
+
+  eq("pending · a plain keep is judged, not pending", actionable(frame(1, { verdict: "keep" }), "both"), false);
+  eq("pending · a keep that drops a half is", actionable(frame(1, { verdict: "keep", mask: "j" }), "both"), true);
+  eq("pending · a cut is", actionable(frame(1, { verdict: "cut" }), "both"), true);
+  eq(
+    "pending · a queued route is",
+    actionable(frame(1, { verdict: "keep", destination: "/library/x" }), "both"),
+    true,
+  );
+  eq(
+    "pending · a mask naming a half the frame never had drops nothing",
+    actionable(frame(1, { verdict: "keep", mask: "j", hasRaw: false, rawPath: "" }), "both"),
+    false,
+  );
+  eq("pending · an undecided frame is not", actionable(frame(1), "both"), false);
 
   /* ---- a typed digit is part of a path, not a slot ---- */
 
@@ -686,6 +935,9 @@ async function run() {
   app.groups[0].verdict = "keep";
   app.groups[1].destination = "{date:2006}/portraits";
   app.groups[1].verdict = "keep";
+  // A plain keep, which an apply has nothing to do for: it must not be counted
+  // as work owed.
+  app.groups[2].verdict = "keep";
   app.groups[3].verdict = "cut";
   app.plan = plan;
 
@@ -694,6 +946,7 @@ async function run() {
   flushSync();
 
   eq("apply bar · the pending strip counts the routed frames", text(barHost.querySelector(".chip.routed")), "→ routed · 2");
+  eq("apply bar · and counts only the frames with work owed", text(barHost.querySelector(".count")), "3 to apply");
   const routeRows = [...barHost.querySelectorAll(".routes .row")].map((r) => [
     text(r.querySelector("dt")),
     text(r.querySelector("dd")),

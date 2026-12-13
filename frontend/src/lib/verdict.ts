@@ -87,6 +87,22 @@ export function halfState(g: GroupDTO, half: Half, cut: CutScope): HalfState {
   }
 }
 
+/**
+ * actionable reports whether an apply would do anything to a frame. A plain
+ * keep is a judgement and costs nothing on disk, so it is decided without
+ * being pending: only a cut, a keep that drops a half the frame actually has,
+ * or a queued destination is work still owed. It mirrors opFor and
+ * splitRouted in internal/app/apply.go.
+ */
+export function actionable(g: GroupDTO, cut: CutScope): boolean {
+  const v = verdictOf(g);
+  if (v === "") return false;
+  if (v === "keep" && (g.destination ?? "") !== "") return true;
+  if (v === "cut" && cut === "both") return true;
+  const m = maskOf(g);
+  return (g.hasRaw && !maskHolds(m, "r")) || (g.hasJpeg && !maskHolds(m, "j"));
+}
+
 /** The word the tile and the loupe badge carry. Undecided says nothing. */
 export function verdictWord(v: Verdict): string {
   return v === "" ? "" : v.toUpperCase();

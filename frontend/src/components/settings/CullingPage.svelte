@@ -181,7 +181,7 @@
       <SettingGroup title="Applying" danger hint="these decide what leaves the disk">
         <SettingRow
           name="Confirm above"
-          desc="Ask a second time when a plan removes more than this many files."
+          desc="Show the plan first when a move or copy takes more than this many frames at once."
           field="behaviour.bulkConfirmThreshold"
           terms="bulk threshold confirm"
         >
@@ -190,7 +190,7 @@
             type="number"
             min={0}
             size={5}
-            suffix="files"
+            suffix="frames"
             value={behaviour.bulkConfirmThreshold}
             invalid={settings.errorFor("behaviour.bulkConfirmThreshold") !== ""}
             oninput={(v) => settings.patch({ bulkConfirmThreshold: Number(v) })}
