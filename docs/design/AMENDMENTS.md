@@ -204,3 +204,18 @@ Decisions made after the spec was extracted; these override DESIGN-SPEC.md where
   copy's reassurance), one `Lands in` line and the button row. The keys that act on a remembered
   destination moved to the Destinations heading, and `0 clears the queued route` shows only when
   one of the frames has a route queued.
+
+- **2026-12-13 — `Space` shows the photograph alone; the loupe overlay (2b) is gone.** `Space`
+  opened an overlay of stage, info card, filmstrip and hint chips, and did nothing in loupe-first.
+  It now gives the focused photograph the whole window, over the title bar and the status bar,
+  from the contact sheet, the table and loupe-first alike, and `Space` or `Esc` brings everything
+  back. The verdict, rating and focus keys keep working there, and the one thing drawn over the
+  photograph is a 3px stripe in `--keep` or `--cut`. The frame's facts are in the inspector and in
+  loupe-first, which is why the card did not survive. `Esc` returns to where the photograph was
+  opened from, so the table stays the table; only loupe-first, which has no grid of its own, hands
+  over to the contact sheet on the `Esc` after that.
+
+- **2026-12-13 — Zoom is continuous.** The stage had two sizes, fitted and 1:1. The wheel and a
+  trackpad pinch now zoom towards the pointer, from fitted to twice 1:1 (never less than twice
+  fitted), and zooming all the way back out leaves the zoom. A double-click toggles 1:1 at the
+  point clicked. `Z` still jumps between fitted and 1:1, and a drag or the arrows still pan.

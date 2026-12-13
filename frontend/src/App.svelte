@@ -18,11 +18,11 @@
   import SearchBar from "./components/library/SearchBar.svelte";
   import StorageView from "./components/library/StorageView.svelte";
   import LoupeFirst from "./components/LoupeFirst.svelte";
-  import LoupeOverlay from "./components/LoupeOverlay.svelte";
+  import PhotoOnly from "./components/PhotoOnly.svelte";
   import Palettes from "./components/Palettes.svelte";
   import SettingsView from "./components/SettingsView.svelte";
   import TableView from "./components/TableView.svelte";
-  import { chooseLayout, runAction, openFolder as openFolderAction } from "./lib/actions";
+  import { chooseLayout, photoOnly, runAction, openFolder as openFolderAction } from "./lib/actions";
   import { ExifService, ImportService, LibraryIndexService, MapService, RejectsService } from "./lib/bindings";
   import { setVerdictFor } from "./lib/decisions";
   import { exifState } from "./lib/exif.svelte";
@@ -494,7 +494,9 @@
               <p class="hint">No frames match the filter. Press F to change it.</p>
             </div>
           {:else if shell.layout === 1}
-            <LoupeFirst />
+            <!-- Two stages would both answer the zoom and the pan keys, so the
+                 one underneath stands down while the photograph has the window. -->
+            {#if !app.full}<LoupeFirst />{/if}
           {:else if shell.layout === 2}
             <TableView
               groups={app.groups}
@@ -533,14 +535,11 @@
       </div>
     </section>
 
-    <!-- Inside .body deliberately: the overlay covers the three panes and no
-         more, so the title bar and the status bar stay visible and clickable
-         — which is where the mode chip and the verdict keys are named, and
-         where the window is dragged from. -->
-    {#if app.view === "loupe" && shell.mode === "cull" && shell.layout !== 1 && app.folder !== null && app.groups.length > 0}
-      <LoupeOverlay />
-    {/if}
   </div>
+
+  {#if photoOnly() && app.folder !== null && app.groups.length > 0}
+    <PhotoOnly />
+  {/if}
 
   {#if app.compare !== null}
     <div class="overlay-fill">

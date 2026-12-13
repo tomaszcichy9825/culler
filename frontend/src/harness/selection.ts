@@ -442,6 +442,51 @@ function filmstripRange() {
   flushSync();
 }
 
+// ---- space: the photograph alone ----------------------------------------------
+
+function photoKey() {
+  reset();
+  const up = () => document.querySelector("section.photo") !== null;
+  // Read through a function: the checks follow assignments to the same field,
+  // and the compiler would otherwise narrow each comparison away.
+  const view = (): string => app.view;
+  const state = () => `photo ${up()}, layout ${shell.layout}, view ${app.view}, zoom ${app.zoom}`;
+
+  shell.setLayout(0);
+  app.view = "grid";
+  flushSync();
+  press(" ");
+  check("space · on the sheet, shows the photograph alone", up() && view() === "loupe", state());
+  eq(
+    "space · over the bars as well as the panes",
+    getComputedStyle(document.querySelector("section.photo")!).position,
+    "fixed",
+  );
+  press("z");
+  check("space · z zooms it", app.zoom, state());
+  press(" ");
+  check("space · again brings the sheet back, unzoomed", !up() && view() === "grid" && !app.zoom, state());
+
+  shell.setLayout(2);
+  flushSync();
+  press(" ");
+  check("space · works from the table", up(), state());
+  press("Escape");
+  check("space · and esc returns to the table, not the sheet", !up() && shell.layout === 2 && view() === "grid", state());
+
+  shell.setLayout(1);
+  app.view = "loupe";
+  flushSync();
+  const rail = () => document.querySelector(".loupe-first") !== null;
+  check("space · loupe-first keeps its rail until asked", !up() && rail(), state());
+  press(" ");
+  check("space · in loupe-first, drops the rail and the filmstrip", up() && !rail(), state());
+  press("Escape");
+  check("space · esc gives loupe-first back", !up() && rail() && shell.layout === 1, state());
+  press("Escape");
+  check("space · and a second esc is the one that leaves it", shell.layout === 0 && view() === "grid", state());
+}
+
 // ---- the binding itself -------------------------------------------------------
 
 function bindings() {
@@ -484,6 +529,7 @@ async function run() {
   sortAndFilter();
   tableRange();
   filmstripRange();
+  photoKey();
 
   const failed = results.filter((r) => !r.pass);
   document.getElementById("results")!.textContent = JSON.stringify(

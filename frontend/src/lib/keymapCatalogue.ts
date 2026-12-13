@@ -76,9 +76,9 @@ export const ACTION_GROUPS: ActionGroup[] = [
     title: "Layout",
     actions: [
       { id: "cycle-layout", label: "cycle layout", note: "walks the mode's sub-layouts", scope: "shell", source: "config", chords: ["Tab"] },
-      { id: "toggle-loupe", label: "loupe the focused frame", note: "the same key closes it again", scope: "cull", source: "config", chords: ["space"] },
+      { id: "toggle-loupe", label: "show only the photograph", note: "the same key brings everything back", scope: "cull", source: "config", chords: ["space"] },
       { id: "enter-compare", label: "compare frames", note: "the selection, or this frame and the next", scope: "cull", source: "config", chords: ["shift+c"] },
-      { id: "zoom", label: "1:1 zoom", note: "in the loupe", scope: "cull", source: "config", chords: ["z"] },
+      { id: "zoom", label: "1:1 zoom", note: "the wheel or a pinch zooms too", scope: "cull", source: "config", chords: ["z"] },
       { id: "layout-1", label: "first sub-layout", note: "contact sheet, in CULL", scope: "shell", source: "shell", chords: ["alt+1"] },
       { id: "layout-2", label: "second sub-layout", note: "loupe-first, in CULL", scope: "shell", source: "shell", chords: ["alt+2"] },
       { id: "layout-3", label: "third sub-layout", note: "table, in CULL", scope: "shell", source: "shell", chords: ["alt+3"] },
