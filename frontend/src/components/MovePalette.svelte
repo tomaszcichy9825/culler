@@ -35,7 +35,7 @@
 
   import { keyFor, routeNow } from "../lib/actions";
   import { clearDestination, message, setDestination } from "../lib/decisions";
-  import { basename, expandTemplate, isTemplate, NO_TOKENS, resolve, standalone } from "../lib/destination";
+  import { expandTemplate, isTemplate, NO_TOKENS, resolve, standalone } from "../lib/destination";
   import type { Tokens } from "../lib/destination";
   import { exifCache, valueOf } from "../lib/exifcache.svelte";
   import { destinations, libraryFolders, palette, rank, routePort } from "../lib/palette.svelte";
@@ -63,8 +63,6 @@
     rows: Row[];
   }
 
-  /** How many per-file lines the result block shows before it summarises. */
-  const RESULT_LINES = 3;
   /** How many catalogued folders are offered at once. */
   const FOLDER_ROWS = 8;
   /** How many folders read off the disk are offered at once. */
@@ -236,7 +234,7 @@
         ? { title: "This folder", hint: "already on the disk", rows: [asTyped] }
         : { title: "New folder", hint: "created when the frames arrive", rows: asTyped === null ? [] : [asTyped] };
     const inside: Group = { title: "On disk", hint: "⇥ completes", rows: onDisk };
-    const mru: Group = { title: "Destinations", hint: "recent and pinned · 1–9", rows: remembered };
+    const mru: Group = { title: "Destinations", hint: "1–9 picks · ⌥1–9 binds · ⌥⏎ pins · ⇧⌫ forgets", rows: remembered };
     const folders: Group = { title: "Library folders", hint: "already in the catalogue", rows: suggested };
     const order = searching ? [mru, folders, own] : [own, inside, mru, folders];
     return order.filter((g) => g.rows.length > 0);
@@ -259,6 +257,8 @@
   });
 
   let sidecars = $derived(targets.reduce((n, g) => n + g.sidecars, 0));
+  // The 0 key only means something when one of these frames has a route waiting.
+  let queued = $derived(targets.some((g) => (g.destination ?? "") !== ""));
 
   /** A template naming the camera needs the metadata to show a real example. */
   $effect(() => {
@@ -534,16 +534,14 @@
   {/snippet}
 
   {#snippet chips()}
-    <span class="chip on">the whole frame travels · sidecars too</span>
+    <!-- One chip, saying the one thing that differs between the two verbs. The
+         move's is a warning: it is the only journey that takes the photograph
+         away from where it is now. -->
     {#if copying}
       <span class="chip on">the original stays where it is</span>
     {:else}
-      <!-- The one chip that is a warning: a move is the only journey that
-           takes the photograph away from where it is now. -->
-      <span class="chip warn">the original leaves this folder</span>
+      <span class="chip warn">the original leaves this folder · {keyFor("undo")} takes it back</span>
     {/if}
-    <span class="chip">never overwrites</span>
-    <span class="chip">{keyFor("undo")} takes it back</span>
   {/snippet}
 
   {#snippet body()}
@@ -601,7 +599,6 @@
     <div class="section tight">
       <span class="stitle">Lands in</span>
       <span class="rule"></span>
-      <span class="shint">⏎ does it now · ⇧⏎ waits for the apply</span>
     </div>
     {#if chosen === null}
       <p class="pending">pick a destination to see where the frames would land</p>
@@ -621,24 +618,9 @@
           {#if landing.unanswered.length > 0}· this frame answers no {landing.unanswered.join(", ")}{/if}
         </p>
       {/if}
-      {#if landing.folder !== ""}
-        {#each files.slice(0, RESULT_LINES) as file (file)}
-          <div class="line-file">
-            <span class="from">{file}</span>
-            <span class="arrow">→</span>
-            <span class="to">{landing.folder}/{basename(file)}</span>
-          </div>
-        {/each}
-        {#if files.length > RESULT_LINES}
-          <p class="more">and {files.length - RESULT_LINES} more</p>
-        {/if}
-      {/if}
     {/if}
-    <p class="keys">
-      1–9 slot · ⌥1–9 binds the row to a digit · ⌥⏎ pins · ⇧⌫ forgets · 0 clears a queued route
-    </p>
     <div class="buttons">
-      <span class="cancel">esc cancel</span>
+      <span class="cancel">esc cancel{#if queued} · 0 clears the queued route{/if}</span>
       <span class="spacer"></span>
       <button type="button" class="secondary" onclick={() => void browse()}>browse… ⌘O</button>
       <button
@@ -912,57 +894,17 @@
     color: var(--cut-text);
   }
 
-  .line-file {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    font-size: 12.5px;
-    line-height: 1.7;
-  }
-
   .sign {
     flex: 0 0 12px;
     font-weight: 700;
     color: var(--accent);
   }
 
-  .from {
-    flex: 1;
-    min-width: 0;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    direction: rtl;
-    text-align: left;
-  }
-
-  .arrow {
-    flex: 0 0 auto;
-    color: var(--text-ghost);
-  }
-
-  .to {
-    flex: 1;
-    min-width: 0;
-    color: var(--keep-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    direction: rtl;
-    text-align: left;
-  }
-
   .pending,
-  .more,
-  .keys {
+  .more {
     margin: 0;
     font-size: 12px;
     color: var(--text-ghost);
-  }
-
-  .keys {
-    padding-top: 7px;
   }
 
   .buttons {

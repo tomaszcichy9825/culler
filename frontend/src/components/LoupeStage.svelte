@@ -17,12 +17,10 @@
     group: GroupDTO | null;
     /** Breathing room between the image and the edge of the stage. */
     padding?: number;
-    /** A border and radius around the stage, which the overlay draws and the pane does not. */
-    framed?: boolean;
     children?: Snippet;
   }
 
-  let { group, padding = 22, framed = false, children }: Props = $props();
+  let { group, padding = 22, children }: Props = $props();
 
   let imgEl = $state<HTMLImageElement | null>(null);
   let stage = $state<HTMLDivElement | null>(null);
@@ -136,7 +134,6 @@
 
 <div
   class="stage"
-  class:framed
   bind:this={stage}
   class:zoomed={app.zoom}
   class:dragging
@@ -187,11 +184,6 @@
     justify-content: center;
     overflow: hidden;
     background: var(--bg-app);
-  }
-
-  .stage.framed {
-    border-radius: 4px;
-    border: 1px solid var(--border-strong);
   }
 
   .stage.zoomed {
