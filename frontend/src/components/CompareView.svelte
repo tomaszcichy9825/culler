@@ -581,7 +581,7 @@
     height: 19px;
     border-radius: 4px;
     background: var(--bg-field);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -595,7 +595,7 @@
 
   .stem {
     flex: 0 0 auto;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--text);
     white-space: nowrap;
   }
@@ -607,7 +607,7 @@
   .when {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -619,7 +619,7 @@
     padding: 2px 7px;
     border-radius: 4px;
     background: var(--bg-field);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-dim);
     white-space: nowrap;
@@ -668,7 +668,7 @@
   }
 
   .missing {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text-dim);
     max-width: 90%;
     overflow: hidden;
@@ -701,7 +701,7 @@
     border-radius: 4px;
     background: var(--glass);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
     pointer-events: none;
@@ -730,14 +730,14 @@
   }
 
   .rtitle {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-faint);
   }
 
   .rnote {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--accent);
   }
 
@@ -800,7 +800,7 @@
     padding: 1px 4px;
     border-radius: 2px;
     background: var(--bg-field);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
     line-height: 1.3;
     color: var(--text-muted);
@@ -813,7 +813,7 @@
 
   .rstem {
     max-width: 82px;
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;

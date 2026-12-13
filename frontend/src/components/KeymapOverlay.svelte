@@ -6,54 +6,54 @@
   import { formatChord } from "../lib/keymap";
   import { app } from "../lib/state.svelte";
 
-  /** Actions in the order they are learned, rather than alphabetically. */
-  const order = [
-    "focus-left",
-    "focus-right",
-    "focus-up",
-    "focus-down",
-    "cycle-layout",
-    "toggle-loupe",
-    "zoom",
-    "enter-compare",
-    "toggle-select",
-    "select-all",
-    "escape",
-    "verdict-keep",
-    "verdict-cut",
-    "verdict-clear",
-    "mask-toggle-raw",
-    "mask-toggle-jpeg",
-    "rate-1",
-    "rate-2",
-    "rate-3",
-    "rate-4",
-    "rate-5",
-    "rate-clear",
-    "apply",
-    "undo",
-    "redo",
-    "toggle-sidebar",
-    "focus-path",
-    "focus-tree",
-    "add-root",
-    "copy-path",
-    "move-palette",
-    "copy-palette",
-    "filter-palette",
-    "search",
-    "command-palette",
-    "open-settings",
-    "keymap-overlay",
+  /** Actions by what they are for, each group in the order it is learned. */
+  const groups: [string, string[]][] = [
+    [
+      "Move around",
+      [
+        "focus-left",
+        "focus-right",
+        "focus-up",
+        "focus-down",
+        "cycle-layout",
+        "toggle-loupe",
+        "zoom",
+        "enter-compare",
+        "escape",
+      ],
+    ],
+    ["Judge", ["verdict-keep", "verdict-cut", "verdict-clear", "mask-toggle-raw", "mask-toggle-jpeg"]],
+    ["Rate", ["rate-1", "rate-2", "rate-3", "rate-4", "rate-5", "rate-clear"]],
+    ["Select", ["toggle-select", "select-all"]],
+    ["Files", ["move-palette", "copy-palette", "apply", "undo", "redo", "write-metadata"]],
+    ["Find", ["search", "filter-palette", "command-palette", "copy-path"]],
+    ["Folders", ["focus-path", "focus-tree", "add-root"]],
+    [
+      "Window",
+      [
+        "mode-cull",
+        "mode-map",
+        "mode-import",
+        "layout-1",
+        "layout-2",
+        "layout-3",
+        "pane-left",
+        "pane-centre",
+        "pane-right",
+        "toggle-sidebar",
+        "open-settings",
+        "keymap-overlay",
+      ],
+    ],
   ];
 
   const labels: Record<string, string> = {
     // Shift is not a binding of its own — it modifies whatever the focus keys
     // are bound to — so the overlay names it on the action it modifies.
-    "focus-left": "move focus left (shift extends the selection)",
-    "focus-right": "move focus right (shift extends the selection)",
-    "focus-up": "move focus up (shift extends the selection)",
-    "focus-down": "move focus down (shift extends the selection)",
+    "focus-left": "focus left (⇧ extends)",
+    "focus-right": "focus right (⇧ extends)",
+    "focus-up": "focus up (⇧ extends)",
+    "focus-down": "focus down (⇧ extends)",
     "cycle-layout": "cycle layout",
     zoom: "1:1 zoom (loupe)",
     "toggle-select": "toggle selection",
@@ -85,35 +85,48 @@
     "command-palette": "command palette",
   };
 
-  let actions = $derived.by(() => {
+  // A binding the list above has not heard of still shows, under its own
+  // heading, so a new action is never missing from its own documentation.
+  let sections = $derived.by(() => {
     const known = Object.keys(app.keymap);
-    const sorted = order.filter((a) => known.includes(a));
-    for (const a of known.sort()) if (!sorted.includes(a)) sorted.push(a);
-    return sorted;
+    const out = groups
+      .map(([title, actions]) => ({ title, actions: actions.filter((a) => known.includes(a)) }))
+      .filter((g) => g.actions.length > 0);
+    const listed = new Set(groups.flatMap(([, actions]) => actions));
+    const rest = known.filter((a) => !listed.has(a)).sort();
+    if (rest.length > 0) out.push({ title: "Other", actions: rest });
+    return out;
   });
 </script>
 
 <div class="scrim">
   <div class="panel" role="dialog" aria-label="Keyboard shortcuts">
     <h2>Keys</h2>
-    <table>
-      <tbody>
-        {#each actions as action}
-          <tr>
-            <td class="keys">
-              {#each app.keymap[action] ?? [] as chord}
-                <kbd>{formatChord(chord)}</kbd>
+    <div class="groups">
+      {#each sections as section (section.title)}
+        <section>
+          <h3>{section.title}</h3>
+          <table>
+            <tbody>
+              {#each section.actions as action (action)}
+                <tr>
+                  <td class="keys">
+                    {#each app.keymap[action] ?? [] as chord}
+                      <kbd>{formatChord(chord)}</kbd>
+                    {/each}
+                  </td>
+                  <td class="label">
+                    <!-- An action added since this list was written is named by the
+                         registry rather than by its id. -->
+                    {labels[action] ?? actionOf(action)?.label ?? action}
+                  </td>
+                </tr>
               {/each}
-            </td>
-            <td class="label">
-              <!-- An action added since this list was written is named by the
-                   registry rather than by its id. -->
-              {labels[action] ?? actionOf(action)?.label ?? action}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+            </tbody>
+          </table>
+        </section>
+      {/each}
+    </div>
     <p class="foot">Esc or ? to close</p>
   </div>
 </div>
@@ -129,8 +142,8 @@
   }
 
   .panel {
-    width: min(520px, 88vw);
-    max-height: 82vh;
+    width: min(1080px, 94vw);
+    max-height: 90vh;
     overflow-y: auto;
     padding: 18px 20px;
     border-radius: 10px;
@@ -141,23 +154,45 @@
 
   h2 {
     margin: 0 0 12px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
+  }
+
+  /* As many columns as the window has room for; a group never splits. */
+  .groups {
+    columns: 300px;
+    column-gap: 28px;
+  }
+
+  section {
+    break-inside: avoid;
+    margin-bottom: 14px;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-faint);
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   td {
-    padding: 4px 0;
+    padding: 3px 0;
     vertical-align: top;
   }
 
   .keys {
-    width: 140px;
+    width: 96px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -177,12 +212,12 @@
     border: 1px solid var(--border-strong);
     color: var(--text);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .foot {
-    margin: 14px 0 0;
-    font-size: 11px;
+    margin: 0;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 </style>

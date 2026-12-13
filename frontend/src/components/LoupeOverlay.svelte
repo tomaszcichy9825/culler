@@ -190,7 +190,7 @@
   }
 
   .name {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -199,7 +199,7 @@
 
   .when {
     margin-top: 3px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -231,7 +231,7 @@
   }
 
   .hlabel {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -264,14 +264,14 @@
     border-radius: 3px;
     background: var(--text-dim);
     color: var(--on-accent);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
   }
 
   .fname {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -280,7 +280,7 @@
 
   .fsize {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -319,7 +319,7 @@
   }
 
   .label {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -343,7 +343,7 @@
 
   .fkey {
     flex: 0 0 78px;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -353,7 +353,7 @@
   .fval {
     flex: 1;
     min-width: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -370,7 +370,7 @@
 
   .empty {
     color: var(--text-ghost);
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .cluster {
@@ -402,7 +402,7 @@
   }
 
   .btext {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -438,7 +438,7 @@
     padding: 4px 9px;
     border-radius: 4px;
     background: var(--glass);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -460,7 +460,7 @@
     border-radius: 4px;
     background: var(--glass);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }

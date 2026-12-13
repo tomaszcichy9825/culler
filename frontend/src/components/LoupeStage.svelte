@@ -212,7 +212,7 @@
 
   .missing {
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 14px;
     max-width: 90%;
     overflow: hidden;
     text-overflow: ellipsis;

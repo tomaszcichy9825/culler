@@ -84,15 +84,17 @@
   --border-window: #262a32; /* the window's own outer border */
   --border-dialog: #2f3742; /* dialog and map-pin border */
 
-  /* ---- text, five tiers ---- */
+  /* ---- text, five tiers ----
+     Every tier that carries words reads at 4.5:1 or better on chrome; --text-ghost
+     marks what is absent or empty and holds 3:1; --text-dead is decoration. */
   --text-hi: #eef1f6; /* selected/active row, dialog subject, wordmark */
   --text: #d7dae0; /* default body */
   --text-2: #c3c8d1; /* table cells, tile filename, keycap glyph */
   --text-3: #a9b0bd; /* prose paragraphs inside spec cards */
-  --text-muted: #8b919e; /* labels, secondary values */
-  --text-dim: #5a606d; /* hints, paths, inactive status text */
-  --text-faint: #4d535f; /* uppercase section labels */
-  --text-ghost: #3f4550; /* placeholder prose, empty-state text, dead legend swatch */
+  --text-muted: #959ba7; /* labels, secondary values */
+  --text-dim: #858a94; /* hints, paths, inactive status text */
+  --text-faint: #7d828c; /* uppercase section labels */
+  --text-ghost: #656b74; /* placeholder prose, empty-state text, dead legend swatch */
   --text-dead: #3a404b; /* path separators, absent-file glyph */
 
   /* ---- accents ----
@@ -202,7 +204,9 @@
    4. Text compresses at the extremes. The design merged the tiers it drew —
       --text-hi with --text at #1b1e25, --text-dim with --text-faint at
       #8e95a3 — so the derived middle tiers are spaced evenly across that
-      range rather than inverted one for one from the dark ramp.
+      range rather than inverted one for one from the dark ramp. The merged
+      dim/faint pair has since been darkened to #696e7a, which is 4.6:1 on
+      chrome where #8e95a3 was 3:1; it is still one value for both.
 
    5. A chromatic token keeps its hue and takes the lightness that carries the
       same contrast against the new background, which on paper means darker and
@@ -244,9 +248,9 @@
   --text-2: #2f3541; /* derived — evenly spaced between --text and --text-muted (4) */
   --text-3: #454c5a; /* derived — as above (4) */
   --text-muted: #5a616f;
-  --text-dim: #8e95a3;
-  --text-faint: #8e95a3;
-  --text-ghost: #a2a9b6; /* derived — between --text-dim and --text-dead (4) */
+  --text-dim: #696e7a;
+  --text-faint: #696e7a;
+  --text-ghost: #808692; /* derived — between --text-dim and --text-dead (4) */
   --text-dead: #adb3bf;
 
   --brand: #0e8792;
@@ -329,7 +333,7 @@ body {
   background: var(--bg-app);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 body {

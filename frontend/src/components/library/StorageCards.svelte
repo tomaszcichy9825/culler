@@ -88,7 +88,7 @@
     margin: 0;
     padding: 24px 0;
     text-align: center;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 
@@ -115,7 +115,7 @@
   }
 
   .name {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text-hi);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -127,7 +127,7 @@
     border-radius: 3px;
     background: var(--accent-wash-14);
     color: var(--accent);
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -138,12 +138,12 @@
 
   .total {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
   }
 
   .frames {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -162,7 +162,7 @@
     border-top: 1px solid var(--border-hair);
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     text-align: left;
     cursor: pointer;
@@ -200,7 +200,7 @@
   .c-share {
     flex: 0 0 92px;
     text-align: right;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
   }
 </style>

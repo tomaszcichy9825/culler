@@ -219,7 +219,7 @@
   }
 
   .name {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     color: var(--text);
     overflow: hidden;
@@ -229,7 +229,7 @@
 
   .when {
     margin-top: 3px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -260,7 +260,7 @@
   }
 
   .hint {
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-faint);
   }
 
@@ -271,7 +271,7 @@
   }
 
   .label {
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -302,13 +302,13 @@
   }
 
   .vname {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-dim);
   }
 
   .vkey {
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-faint);
   }
 
@@ -365,14 +365,14 @@
     border-radius: 3px;
     background: var(--text-dim);
     color: var(--on-accent);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
   }
 
   .fname {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -381,7 +381,7 @@
 
   .fsize {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -438,7 +438,7 @@
   }
 
   .fkey {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.04em;
     color: var(--text-faint);
     overflow: hidden;
@@ -447,7 +447,7 @@
   }
 
   .fval {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -465,7 +465,7 @@
   .empty {
     padding: 14px 12px;
     color: var(--text-ghost);
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .centre {
@@ -505,7 +505,7 @@
   }
 
   .btext {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -544,7 +544,7 @@
     padding: 4px 9px;
     border-radius: 4px;
     background: var(--glass);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -566,7 +566,7 @@
     border-radius: 4px;
     background: var(--glass);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }

@@ -185,7 +185,7 @@
   .xmp {
     flex: 0 0 auto;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     padding: 3px 9px;
     border-radius: 5px;
     border: 1px solid var(--border-strong);
@@ -212,7 +212,7 @@
     padding: 7px 14px;
     border-top: 1px solid var(--border);
     background: var(--bg-chrome);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     flex: 0 0 auto;
     min-width: 0;
@@ -302,7 +302,7 @@
     padding: 8px 10px;
     border-radius: 6px;
     background: var(--accent-wash-16);
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .routes .row {
@@ -338,20 +338,20 @@
 
   h2 {
     margin: 0 0 4px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
   }
 
   .description {
     margin: 0 0 14px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     overflow-wrap: anywhere;
   }
 
   dl {
     margin: 0 0 16px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .row {
@@ -391,7 +391,7 @@
 
   button {
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;

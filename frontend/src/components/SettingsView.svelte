@@ -228,7 +228,7 @@
   }
 
   .title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
@@ -258,7 +258,7 @@
     background: none;
     outline: none;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text);
   }
 
@@ -268,7 +268,7 @@
 
   .filter .hint {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
   }
 
@@ -276,7 +276,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -300,7 +300,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -328,7 +328,7 @@
     background: var(--cut-wash-14);
     border-bottom: 1px solid var(--cut);
     color: var(--cut);
-    font-size: 11px;
+    font-size: 12.5px;
     overflow-wrap: anywhere;
   }
 
@@ -381,7 +381,7 @@
   .navrow .name {
     flex: 1;
     min-width: 0;
-    font-size: 11.5px;
+    font-size: 13px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -389,7 +389,7 @@
 
   .badge {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--gold);
   }
 
@@ -398,7 +398,7 @@
     display: grid;
     place-items: center;
     color: var(--text-dim);
-    font-size: 11.5px;
+    font-size: 13px;
   }
 
   .statusbar {
@@ -410,7 +410,7 @@
     padding: 0 12px;
     background: var(--bg-chrome);
     border-top: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -443,7 +443,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     cursor: pointer;
   }

@@ -29,7 +29,7 @@
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-float);
     color: var(--text);
-    font-size: 12.5px;
+    font-size: 13.5px;
     pointer-events: none;
     animation: rise 0.16s ease-out;
   }

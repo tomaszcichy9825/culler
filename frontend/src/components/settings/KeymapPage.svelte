@@ -321,7 +321,7 @@
     margin: -14px -18px 12px;
     padding: 0 16px;
     border-bottom: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -398,13 +398,13 @@
 
   .mark {
     flex: 0 0 8px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--gold);
   }
 
   .action {
     flex: 0 0 200px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-2);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -420,19 +420,19 @@
   }
 
   .listening {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--accent);
   }
 
   .unbound {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-ghost);
   }
 
   .note {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -441,14 +441,14 @@
 
   .scope {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
     white-space: nowrap;
   }
 
   .empty {
     margin: 10px 2px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-dim);
   }
 
@@ -458,13 +458,13 @@
   }
 
   .id {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
   }
 
   .desc {
     margin: 4px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     line-height: 1.55;
     text-wrap: pretty;
@@ -493,7 +493,7 @@
   }
 
   .waiting {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--accent);
   }
 
@@ -505,7 +505,7 @@
     border-radius: 5px;
     background: var(--cut-wash-09);
     border: 1px solid var(--cut);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--cut);
     line-height: 1.5;
     text-wrap: pretty;
@@ -513,7 +513,7 @@
 
   .bang {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
   }
 
@@ -527,7 +527,7 @@
     padding: 6px 8px;
     border-radius: 5px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     white-space: nowrap;
     cursor: pointer;
   }
@@ -563,7 +563,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     text-align: center;
     cursor: pointer;
@@ -581,7 +581,7 @@
 
   .hint {
     margin: 9px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     line-height: 1.55;
     text-wrap: pretty;

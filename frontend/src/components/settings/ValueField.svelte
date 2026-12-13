@@ -78,7 +78,7 @@
     background: none;
     outline: none;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
   }
 
@@ -95,7 +95,7 @@
   }
 
   .suffix {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }

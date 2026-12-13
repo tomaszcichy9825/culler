@@ -603,7 +603,7 @@
     background: var(--cut-wash-14);
     border-bottom: 1px solid var(--cut);
     color: var(--cut);
-    font-size: 11px;
+    font-size: 12.5px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -681,7 +681,7 @@
     height: 22px;
     padding: 0 8px;
     background: var(--accent-wash-14);
-    font-size: 10px;
+    font-size: 11.5px;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -717,7 +717,7 @@
     padding: 0 16px;
     text-align: center;
     color: var(--text-ghost);
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.7;
   }
 
@@ -727,7 +727,7 @@
   }
 
   .gtitle {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -736,7 +736,7 @@
 
   .ghint {
     margin-top: 10px;
-    font-size: 10px;
+    font-size: 11.5px;
   }
 
   .gkey {
@@ -749,7 +749,7 @@
     align-items: center;
     gap: 7px;
     padding: 4px 12px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border);
     background: var(--bg-chrome);
@@ -779,7 +779,7 @@
     padding: 0 20px;
     min-width: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .empty p {

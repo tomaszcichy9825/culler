@@ -33,7 +33,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 400;
     color: var(--text-muted);
     white-space: nowrap;

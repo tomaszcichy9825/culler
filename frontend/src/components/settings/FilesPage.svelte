@@ -165,7 +165,7 @@
     border-radius: 4px;
     background: var(--bg-field-alt);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
@@ -181,7 +181,7 @@
     gap: 9px;
     min-height: 23px;
     padding: 3px 0;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.45;
     color: var(--text-3);
   }
@@ -195,7 +195,7 @@
     border-radius: 3px;
     background: var(--keep);
     color: var(--on-accent);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 700;
   }
 </style>

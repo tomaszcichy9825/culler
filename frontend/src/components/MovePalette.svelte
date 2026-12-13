@@ -678,21 +678,21 @@
     border-radius: 4px;
     background: var(--accent-wash-18);
     color: var(--accent);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
   }
 
   .title {
     flex: 0 0 auto;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-muted);
     white-space: nowrap;
   }
 
   .prompt {
     flex: 0 0 auto;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--accent);
   }
 
@@ -704,7 +704,7 @@
     background: none;
     outline: none;
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--text-hi);
     caret-color: var(--accent);
   }
@@ -719,7 +719,7 @@
 
   .count {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -729,7 +729,7 @@
     border-radius: 4px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -761,7 +761,7 @@
     border-radius: 3px;
     background: var(--accent-wash-16);
     color: var(--accent);
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -769,7 +769,7 @@
 
   .thint {
     min-width: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -788,7 +788,7 @@
   }
 
   .stitle {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -802,7 +802,7 @@
   }
 
   .shint {
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--text-ghost);
     white-space: nowrap;
   }
@@ -823,7 +823,7 @@
 
   .icon {
     flex: 0 0 14px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
@@ -834,7 +834,7 @@
   .rpath {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-2);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -847,7 +847,7 @@
 
   .rmeta {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
     white-space: nowrap;
   }
@@ -865,7 +865,7 @@
     border-radius: 3px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-2);
   }
@@ -879,7 +879,7 @@
   .none {
     margin: 0;
     padding: 18px 16px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 
@@ -893,7 +893,7 @@
 
   .folder {
     min-width: 0;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--keep-text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -902,13 +902,13 @@
 
   .shape {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
     white-space: nowrap;
   }
 
   .warn {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--cut-text);
   }
 
@@ -916,7 +916,7 @@
     display: flex;
     align-items: center;
     gap: 11px;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.7;
   }
 
@@ -957,7 +957,7 @@
   .more,
   .keys {
     margin: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
   }
 
@@ -973,7 +973,7 @@
   }
 
   .cancel {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -984,7 +984,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -997,7 +997,7 @@
     background: var(--accent);
     color: var(--on-accent);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;

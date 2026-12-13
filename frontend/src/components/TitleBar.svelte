@@ -20,7 +20,11 @@
     onpath: () => void;
   } = $props();
 
-  let crumbs = $derived(app.folder === null ? [] : app.folder.dir.split("/").filter((s) => s !== ""));
+  // The folder you are in is the end of the path, so that is the end the bar
+  // keeps: the last three segments, with the rest on the title.
+  const CRUMBS = 3;
+  let segments = $derived(app.folder === null ? [] : app.folder.dir.split("/").filter((s) => s !== ""));
+  let crumbs = $derived(segments.slice(-CRUMBS));
 </script>
 
 <header class="titlebar" class:mac={isMac}>
@@ -41,6 +45,7 @@
   <div class="context">
     {#if app.folder}
       <button class="crumbs" onclick={onpath} title="{app.folder.dir}&#10;Click to copy this path">
+        {#if segments.length > crumbs.length}<span class="sep" aria-hidden="true">…</span>{/if}
         {#each crumbs as crumb, i (i)}
           <span class="sep" aria-hidden="true">/</span><span
             class="crumb"
@@ -112,7 +117,7 @@
     border-radius: 4px;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -125,7 +130,7 @@
   }
 
   .segkey {
-    font-size: 10px;
+    font-size: 11.5px;
     opacity: 0.55;
   }
 
@@ -145,7 +150,7 @@
     border-radius: 4px;
     background: none;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -185,7 +190,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     cursor: pointer;
   }
@@ -210,7 +215,7 @@
     background: var(--bg-kbd);
     color: var(--text-muted);
     font: inherit;
-    font-size: 10px;
+    font-size: 11.5px;
   }
 
   .chips {
@@ -229,7 +234,7 @@
     gap: 6px;
     padding: 3px 8px;
     border-radius: 4px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }

@@ -62,7 +62,7 @@
 
   .title {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -78,14 +78,14 @@
   .totals {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
   }
 
   .note {
     flex: 0 1 auto;
     min-width: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -100,7 +100,7 @@
     border-radius: 4px;
     background: var(--bg-field);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     cursor: pointer;
   }

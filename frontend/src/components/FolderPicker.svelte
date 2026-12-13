@@ -69,7 +69,7 @@
     /* Without this a long path stretches the flex item past the sidebar. */
     min-width: 0;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     padding: 5px 9px;
     border-radius: 6px;
     border: 1px solid var(--border-strong);
@@ -92,7 +92,7 @@
   button {
     flex: 0 0 auto;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     padding: 5px 11px;
     border-radius: 6px;
     border: 1px solid var(--border-strong);

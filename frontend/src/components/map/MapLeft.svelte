@@ -207,7 +207,7 @@
     padding: 0 10px;
     border-bottom: 1px solid var(--border);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -268,7 +268,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -282,7 +282,7 @@
   .count {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -315,7 +315,7 @@
     margin: 0;
     padding: 20px 12px;
     text-align: center;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-ghost);
   }
 
@@ -327,7 +327,7 @@
 
   .label {
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -359,7 +359,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -372,7 +372,7 @@
     gap: 9px;
     height: 22px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
   }
 
@@ -398,7 +398,7 @@
   .note {
     margin: 6px 0 0;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     color: var(--text-dim);
     text-wrap: pretty;

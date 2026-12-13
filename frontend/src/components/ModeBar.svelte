@@ -39,7 +39,7 @@
     border-radius: 3px;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -56,7 +56,7 @@
   }
 
   .key {
-    font-size: 10px;
+    font-size: 11.5px;
     opacity: 0.55;
   }
 

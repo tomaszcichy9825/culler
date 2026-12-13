@@ -131,7 +131,7 @@
     align-items: center;
     gap: 8px;
     padding-bottom: 8px;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -199,7 +199,7 @@
   .name {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text-hi);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -212,7 +212,7 @@
     border-radius: 3px;
     background: var(--violet-wash-16);
     color: var(--violet);
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -229,7 +229,7 @@
   .total {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--accent);
   }
 
@@ -243,7 +243,7 @@
     gap: 12px;
     height: 26px;
     border-top: 1px solid var(--border-hair);
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
   }
 
@@ -275,7 +275,7 @@
 
   .warn {
     margin: 8px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--amber);
   }
 
@@ -287,7 +287,7 @@
     margin: 0;
     padding: 24px 0;
     text-align: center;
-    font-size: 11.5px;
+    font-size: 13px;
     line-height: 1.5;
     color: var(--text-ghost);
   }

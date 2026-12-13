@@ -244,7 +244,7 @@
   }
 
   .subject {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text-hi);
   }
@@ -254,12 +254,12 @@
     border-radius: 4px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
   .tally {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -277,7 +277,7 @@
   .quiet {
     margin: 0;
     padding: 18px 16px;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-ghost);
   }
 
@@ -296,7 +296,7 @@
   }
 
   .figure .n {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--text-hi);
   }
@@ -306,7 +306,7 @@
   }
 
   .figure .k {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -325,13 +325,13 @@
     min-width: 520px;
     height: 28px;
     padding: 0 16px;
-    font-size: 11px;
+    font-size: 12.5px;
     border-bottom: 1px solid var(--border-faint);
   }
 
   .line.head {
     height: 24px;
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -373,7 +373,7 @@
 
   .fail {
     margin: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--cut);
     overflow-wrap: anywhere;
   }
@@ -388,7 +388,7 @@
     display: flex;
     gap: 8px;
     margin: 0 0 8px;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     color: var(--amber);
     text-wrap: pretty;
@@ -396,7 +396,7 @@
 
   .error {
     margin: 0 0 8px;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--cut);
     overflow-wrap: anywhere;
   }
@@ -409,7 +409,7 @@
   }
 
   .progress .count {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--accent);
     white-space: nowrap;
   }
@@ -436,7 +436,7 @@
   }
 
   .ask {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -458,7 +458,7 @@
     border-radius: 3px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-ghost);
   }
@@ -495,7 +495,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     cursor: pointer;
     appearance: none;
@@ -507,7 +507,7 @@
     background: var(--cut);
     border: 1px solid var(--cut);
     font: inherit;
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--on-accent);
     cursor: pointer;

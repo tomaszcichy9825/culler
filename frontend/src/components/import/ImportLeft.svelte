@@ -189,7 +189,7 @@
     align-items: center;
     gap: 8px;
     padding-bottom: 6px;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -206,7 +206,7 @@
     border: none;
     background: none;
     font: inherit;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -284,7 +284,7 @@
   .name {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--text-hi);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -297,7 +297,7 @@
     border-radius: 4px;
     background: var(--amber-wash-16);
     color: var(--amber);
-    font-size: 9px;
+    font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -307,7 +307,7 @@
     align-items: baseline;
     gap: 6px;
     padding-top: 6px;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
   }
 
@@ -330,7 +330,7 @@
 
   .note {
     margin: 5px 0 0;
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.5;
     color: var(--text-ghost);
   }
@@ -347,7 +347,7 @@
 
   .warn {
     margin: 5px 0 0;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--amber);
   }
 
@@ -355,7 +355,7 @@
     margin: 0;
     padding: 20px 0;
     text-align: center;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-ghost);
   }
 
@@ -366,7 +366,7 @@
     border: 1px solid var(--border);
     background: var(--bg-field);
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     cursor: pointer;
   }

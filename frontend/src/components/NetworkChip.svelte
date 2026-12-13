@@ -23,7 +23,7 @@
     border-radius: 4px;
     background: var(--amber-wash-16);
     color: var(--amber);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
     white-space: nowrap;

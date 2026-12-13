@@ -392,7 +392,7 @@
   }
 
   .missing {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-ghost);
   }
 
@@ -413,7 +413,7 @@
     border: none;
     background: none;
     font: inherit;
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     text-align: left;
@@ -455,7 +455,7 @@
   .iname {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--text);
     overflow: hidden;
@@ -465,7 +465,7 @@
 
   .icount {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -490,13 +490,13 @@
   }
 
   .card .ext {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-muted);
   }
 
   .card .note {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
   }
@@ -535,7 +535,7 @@
   }
 
   .vword {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-dim);
     white-space: nowrap;
@@ -568,7 +568,7 @@
   .rhint {
     flex: 1;
     text-align: right;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
     white-space: nowrap;
   }
@@ -590,7 +590,7 @@
     flex: 1;
     align-self: center;
     text-align: center;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-ghost);
   }
 
@@ -604,7 +604,7 @@
 
   .rkey {
     flex: 0 0 72px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -619,7 +619,7 @@
     border-radius: 3px;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     text-align: left;
     color: var(--text);
     overflow: hidden;
@@ -659,7 +659,7 @@
     border-radius: 3px;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.5;
     text-align: left;
     color: var(--amber);
@@ -681,7 +681,7 @@
     padding: 1px 6px;
     border-radius: 3px;
     background: var(--gold-wash-16);
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.02em;
     color: var(--gold);
     text-transform: none;
@@ -697,7 +697,7 @@
 
   .edit-note {
     margin: 0 0 6px;
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.55;
     color: var(--text-ghost);
     text-wrap: pretty;
@@ -714,7 +714,7 @@
     border-radius: 4px;
     background: var(--cut-wash-09);
     border: 1px solid var(--cut-wash-16);
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.55;
     color: var(--cut);
     text-wrap: pretty;
@@ -735,14 +735,14 @@
   .gps-key {
     flex: 0 0 72px;
     padding-left: 8px;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-dim);
   }
 
   .gps-word {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -766,7 +766,7 @@
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     cursor: pointer;
     appearance: none;
@@ -779,7 +779,7 @@
     background: var(--keep);
     border: 1px solid var(--keep);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--on-accent);
     cursor: pointer;
@@ -806,7 +806,7 @@
     padding: 0 16px;
     text-align: center;
     color: var(--text-ghost);
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.7;
   }
 

@@ -60,7 +60,7 @@
   }
 
   .name {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
     overflow-wrap: anywhere;
   }
@@ -71,20 +71,20 @@
     border-radius: 3px;
     background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--text-dim);
     white-space: nowrap;
   }
 
   .desc {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     line-height: 1.55;
     text-wrap: pretty;
   }
 
   .error {
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--cut);
     line-height: 1.55;
     text-wrap: pretty;

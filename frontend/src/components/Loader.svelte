@@ -108,7 +108,7 @@
   }
 
   .eyebrow {
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--amber);
@@ -130,7 +130,7 @@
 
   .meta {
     margin: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -156,7 +156,7 @@
   }
 
   .label {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -167,7 +167,7 @@
   }
 
   .count {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -217,7 +217,7 @@
   .note,
   .slow {
     margin: 0;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     text-wrap: pretty;
     color: var(--text-dim);

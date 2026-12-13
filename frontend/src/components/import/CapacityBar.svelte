@@ -94,7 +94,7 @@
     align-items: baseline;
     gap: 5px;
     padding-top: 4px;
-    font-size: 10px;
+    font-size: 11.5px;
     color: var(--text-dim);
   }
 

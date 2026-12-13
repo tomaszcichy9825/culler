@@ -55,7 +55,7 @@
   .k {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted);
     line-height: 1.55;
     overflow-wrap: anywhere;
@@ -63,7 +63,7 @@
 
   .v {
     flex: 0 0 auto;
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text);
     white-space: nowrap;
   }
@@ -86,7 +86,7 @@
 
   .note {
     margin: 8px 0 0;
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--text-muted);
     line-height: 1.55;
     text-wrap: pretty;
