@@ -146,8 +146,9 @@ func Default() Config {
 // DefaultKeymap returns the stock bindings. "mod" stands for Cmd on macOS and
 // Ctrl elsewhere; resolving it is the frontend's job, not this package's.
 //
-// A verdict is a letter and a rating is a digit: k keeps, x cuts, r and j
-// toggle which half of a pair a keep holds on to, and 1-5 rate. That claims
+// A verdict is a letter and a rating is a digit: k keeps, x cuts, u takes a
+// verdict back off, r and j toggle which half of a pair a keep holds on to,
+// and 1-5 rate. That claims
 // j, k and r, so the focus actions are on the arrow keys alone.
 func DefaultKeymap() map[string][]string {
 	return map[string][]string{
@@ -162,6 +163,7 @@ func DefaultKeymap() map[string][]string {
 		"escape":           {"Escape"},
 		"verdict-keep":     {"k"},
 		"verdict-cut":      {"x"},
+		"verdict-clear":    {"u"},
 		"mask-toggle-raw":  {"r"},
 		"mask-toggle-jpeg": {"j"},
 		"rate-1":           {"1"},

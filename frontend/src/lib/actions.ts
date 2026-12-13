@@ -14,12 +14,26 @@ import { Clipboard, Events } from "@wailsio/runtime";
 import { sortRows, table } from "../components/TableView.svelte";
 
 import { ApplyService, ConfigService, LibraryService, XMPExportService } from "./bindings";
-import { flush, message, setRating, setVerdict, toggleMask } from "./decisions";
+import {
+  clearVerdict,
+  flush,
+  forgetHistory,
+  message,
+  redoDecision,
+  setRating,
+  setVerdict,
+  toggleMask,
+  undoDecision,
+} from "./decisions";
 import { exifState } from "./exif.svelte";
+import { geotag } from "./geotag.svelte";
+import { importState } from "./import.svelte";
+import { formatChord } from "./keymap";
 import { frameToGroup, library } from "./library.svelte";
-import type { BatchDTO, GroupDTO } from "./bindings";
+import type { BatchDTO, GroupDTO, RouteRef } from "./bindings";
 import type { CatalogFrame } from "./library.svelte";
-import { palette } from "./palette.svelte";
+import { mapState } from "./map.svelte";
+import { palette, routePort } from "./palette.svelte";
 import { forget, remember, stored } from "./persist";
 import { rejects } from "./rejects.svelte";
 import { settings } from "./settings.svelte";
@@ -130,7 +144,9 @@ const FRONTEND_BINDINGS: Record<string, string[]> = {
   "layout-1": ["alt+1"],
   "layout-2": ["alt+2"],
   "layout-3": ["alt+3"],
-  "toggle-sidebar": ["s"],
+  // Not s: that is toggle-select's, and a fallback whose chord is taken is
+  // dropped — which left the sidebar with no key at all.
+  "toggle-sidebar": ["mod+b"],
   "focus-path": ["o"],
   "focus-tree": ["t"],
   "add-root": ["shift+o"],
@@ -160,6 +176,7 @@ const DEFAULT_KEYMAP: Record<string, string[]> = {
   escape: ["Escape"],
   "verdict-keep": ["k"],
   "verdict-cut": ["x"],
+  "verdict-clear": ["u"],
   "mask-toggle-raw": ["r"],
   "mask-toggle-jpeg": ["j"],
   "rate-1": ["1"],
@@ -202,6 +219,8 @@ export async function loadSettings() {
     if (mask === "rj" || mask === "r" || mask === "j") app.defaultKeepMask = mask;
     const cut = cfg.behaviour?.cutRemoves;
     if (cut === "both" || cut === "masked") app.cutRemoves = cut;
+    const bulk = cfg.behaviour?.bulkConfirmThreshold;
+    if (typeof bulk === "number" && bulk >= 0) app.bulkConfirmThreshold = bulk;
   } catch (err) {
     app.notify(`could not read settings: ${message(err)}`, "error");
   }
@@ -293,7 +312,9 @@ async function scan(dir: string, { remember, announce }: ScanOptions) {
     if (library.searchOpen) preSearchGroups = [];
     app.network[ticket.dir] = ticket.network;
     if (announce) {
-      app.view = "grid";
+      // Loupe-first is a loupe: the arrows step one frame and z zooms, which
+      // both read the view. A relaunch into that layout must say so too.
+      app.view = shell.layouts.cull === LOUPE_FIRST ? "loupe" : "grid";
       app.resetZoom();
     }
     if (remember) rememberFolder(ticket.dir);
@@ -680,11 +701,46 @@ function consumeBatch(batch: BatchDTO) {
   }
 }
 
+/**
+ * settle brings the grid up to date with a batch that has just run, whichever
+ * door it came through — an apply, or a move or copy that happened now.
+ */
+async function settle(batch: BatchDTO, searching: boolean, dir: string | undefined, done: string) {
+  if (batch.id !== "") {
+    app.lastBatchId = batch.id;
+    // The batch is now the nearest thing to undo, ahead of any key before it.
+    forgetHistory();
+  }
+  const failed = (batch.actions ?? []).filter((a) => a.outcome !== "ok").length;
+  if (failed > 0) {
+    // A partial failure leaves the folder in a state the batch does not
+    // fully describe — some files moved, some did not, and a frame that
+    // half-moved keeps its verdict. Reopening is the simple, always-correct
+    // answer, and it is the rare path.
+    await reloadScope(searching, dir);
+    app.clearSelection();
+    app.notify(`${failed} action(s) failed; their frames kept their decision`, "error");
+    return;
+  }
+  consumeBatch(batch);
+  // A frame that lost one half is still there, but it is not the frame the
+  // grid is holding: its files and its identity changed. Reread it.
+  if ((batch.reshaped ?? []).length > 0) await reloadScope(searching, dir);
+  app.notify(done);
+}
+
 /** confirmApply executes the plan on screen and brings the grid up to date. */
 export async function confirmApply() {
   // A second Enter before the first apply resolves would run a second batch
   // over the same refs; the plan is only nulled after the await.
   if (!app.plan || app.busy) return;
+  // The plan on screen may be a move or copy waiting for its yes, not an
+  // apply: confirming it must run that and nothing else.
+  if (app.planRoute !== null) {
+    const { refs, dest, verb } = app.planRoute;
+    await runRoute(refs, dest, verb);
+    return;
+  }
   const refs = scopeRefs();
   const searching = library.searchOpen;
   const dir = app.folder?.dir;
@@ -692,20 +748,8 @@ export async function confirmApply() {
   app.applyProgress = { phase: "applying", done: 0, total: app.plan.actions?.length ?? 0 };
   try {
     const batch = await ApplyService.ApplyScope(refs);
-    const failed = (batch.actions ?? []).filter((a) => a.outcome !== "ok").length;
     app.plan = null;
-    if (failed > 0) {
-      // A partial failure leaves the folder in a state the batch does not
-      // fully describe — some files moved, some did not, and a frame that
-      // half-moved keeps its verdict. Reopening is the simple, always-correct
-      // answer, and it is the rare path.
-      await reloadScope(searching, dir);
-      app.clearSelection();
-      app.notify(`${failed} action(s) failed; their frames kept their decision`, "error");
-    } else {
-      consumeBatch(batch);
-      app.notify(batch.description || "applied");
-    }
+    await settle(batch, searching, dir, batch.description || "applied");
   } catch (err) {
     app.plan = null;
     await reloadScope(searching, dir);
@@ -721,19 +765,141 @@ export function cancelApply() {
   // already moving — and taking the dialog away would only hide that.
   if (app.busy) return;
   app.plan = null;
+  app.planRoute = null;
 }
 
+/**
+ * routeNow moves or copies the current target to dest straight away. It is
+ * the file operation and nothing else: no verdict is applied, none is
+ * recorded, and the frames travel whole. More frames than the bulk threshold
+ * put the plan up first; ⏎ confirms it like any other.
+ *
+ * It answers whether anything was started, so the palette knows to close.
+ */
+export async function routeNow(dest: string, verb: "move" | "copy"): Promise<boolean> {
+  if (app.busy) return false;
+  if (app.scanning !== null) {
+    app.notify("still scanning — hold on");
+    return false;
+  }
+  const frames = app.targets.filter((g) => g.hash !== "");
+  if (frames.length === 0) {
+    app.notify(`no frames to ${verb}`);
+    return false;
+  }
+  const refs: RouteRef[] = frames.map((g) => ({ dir: g.dir, stem: g.stem, hash: g.hash }));
+  // A moved frame takes its verdict and stars with it, read from the store.
+  await flush();
+
+  if (refs.length <= app.bulkConfirmThreshold) return runRoute(refs, dest, verb);
+
+  app.busy = true;
+  app.applyProgress = { phase: "planning", done: 0, total: 1 };
+  try {
+    app.plan = await routePort.plan(refs, dest, verb);
+    app.planRoute = { refs, dest, verb };
+    return true;
+  } catch (err) {
+    app.notify(`could not plan: ${message(err)}`, "error");
+    return false;
+  } finally {
+    app.busy = false;
+    app.applyProgress = null;
+  }
+}
+
+async function runRoute(refs: RouteRef[], dest: string, verb: "move" | "copy"): Promise<boolean> {
+  const searching = library.searchOpen;
+  const dir = app.folder?.dir;
+  app.busy = true;
+  app.applyProgress = { phase: "applying", done: 0, total: refs.length };
+  try {
+    const batch = await routePort.run(refs, dest, verb);
+    app.plan = null;
+    app.planRoute = null;
+    const done = batch.description || (verb === "move" ? "moved" : "copied");
+    await settle(batch, searching, dir, `${done} · ${keyFor("undo")} undoes`);
+    return true;
+  } catch (err) {
+    app.plan = null;
+    app.planRoute = null;
+    app.notify(`${verb} failed: ${message(err)}`, "error");
+    return false;
+  } finally {
+    app.busy = false;
+    app.applyProgress = null;
+  }
+}
+
+/** keyFor is the first chord an action is bound to, as the overlay draws it. */
+export function keyFor(action: string): string {
+  const chord = app.keymap[action]?.[0];
+  return chord === undefined ? "" : formatChord(chord);
+}
+
+/** The batch a first press of undo named, waiting for the second. */
+let armedUndo = "";
+/** How long a named batch waits for its second press. */
+const UNDO_ARM_MS = 6000;
+
+function shortDate(rfc3339: string): string {
+  const at = new Date(rfc3339);
+  if (rfc3339 === "" || Number.isNaN(at.getTime())) return "";
+  return at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+/**
+ * undo takes back the last thing done, nearest first. A decision key is the
+ * nearest: it is in memory and has moved nothing. With none left it reaches
+ * the journal, where a batch did move files — and a batch this session did
+ * not write is named first and reversed only on a second press, because the
+ * journal outlives the launch and a stray ⌘Z must not quietly bring back a
+ * cull from last month.
+ */
 export async function undo() {
+  if (undoDecision()) return;
+  if (app.busy) return;
+  let preview;
+  try {
+    await flush();
+    preview = await ApplyService.UndoPreview();
+  } catch (err) {
+    app.notify(message(err));
+    return;
+  }
+  const own = preview.id !== "" && preview.id === app.lastBatchId;
+  if (!own && armedUndo !== preview.id) {
+    armedUndo = preview.id;
+    const when = shortDate(preview.time);
+    app.notify(
+      `${keyFor("undo")} again to reverse “${preview.description}” — ${preview.files} file(s)${when === "" ? "" : `, ${when}`}`,
+      "info",
+      UNDO_ARM_MS,
+    );
+    setTimeout(() => {
+      if (armedUndo === preview.id) armedUndo = "";
+    }, UNDO_ARM_MS);
+    return;
+  }
+  armedUndo = "";
+  const searching = library.searchOpen;
+  const dir = app.folder?.dir;
   app.busy = true;
   try {
-    await ApplyService.Undo();
-    await reload();
-    app.notify("undone");
+    await ApplyService.UndoBatch(preview.id);
+    app.lastBatchId = "";
+    await reloadScope(searching, dir);
+    app.notify(`undone: ${preview.description}`);
   } catch (err) {
     app.notify(message(err), "error");
   } finally {
     app.busy = false;
   }
+}
+
+/** redo puts back a decision undo took off. File batches have no redo. */
+export function redo() {
+  if (!redoDecision()) app.notify("nothing to redo");
 }
 
 /**
@@ -983,8 +1149,36 @@ function escape() {
     palette.close();
     return;
   }
+  // Geotagging is the frontmost thing when it is up: back out of the confirm,
+  // then out of armed placement, before anything else unwinds.
+  if (geotag.plan !== null) {
+    geotag.cancel();
+    return;
+  }
+  if (geotag.armed) {
+    geotag.disarm();
+    return;
+  }
+  if (settings.open) {
+    settings.open = false;
+    return;
+  }
+  // The rejects dialog is the one permanent-deletion prompt, so Esc must
+  // always close it even when the pointer has taken focus off its panel.
+  if (rejects.open) {
+    rejects.cancel();
+    return;
+  }
+  if (exifState.plan !== null) {
+    exifState.plan = null;
+    return;
+  }
   if (library.storageOpen) {
     library.storageOpen = false;
+    return;
+  }
+  if (app.compare !== null) {
+    app.compare = null;
     return;
   }
   if (app.plan) {
@@ -1038,12 +1232,65 @@ async function focusTree() {
 }
 
 function toggleZoom() {
+  // The loupe is cull's; from MAP or IMPORT the key must not zoom a loupe the
+  // user cannot see (app.view survives a mode switch), and the map zooms with
+  // its own − and + keys.
+  if (shell.mode !== "cull") return;
   if (app.view !== "loupe") {
-    app.notify("zoom works in the loupe — Tab to open it");
+    app.notify(`zoom works in the loupe — ${keyFor("toggle-loupe")} opens it`);
     return;
   }
   if (app.zoom) app.resetZoom();
   else app.zoom = true;
+}
+
+/**
+ * While the search is up the grid is holding index results, and ⏎ on one
+ * means "take me to it" rather than "apply what I have decided" — there is
+ * nothing to apply to a folder that is not open.
+ */
+function openFocusedResult() {
+  const focused = app.groups[app.focusIndex];
+  if (focused === undefined) {
+    app.notify("nothing to open");
+    return;
+  }
+  library.openAt(focused.dir, focused.hash);
+}
+
+/**
+ * applyOrOpen is ⏎: whatever the screen in front of the user advertises for
+ * it, which is why it is one function rather than a rule per mode scattered
+ * between the key layer and the palette.
+ */
+function applyOrOpen() {
+  // A geotag confirm is the frontmost plan when it is up.
+  if (geotag.plan !== null) {
+    void geotag.confirm();
+    return;
+  }
+  // Outside cull, ⏎ never means the apply flow, which would put the trash
+  // confirm over a grid the user cannot see. The map opens the focused frame;
+  // IMPORT's screens each draw their own ⏎ button.
+  if (shell.mode === "map") {
+    mapState.open();
+    return;
+  }
+  if (shell.mode === "import") {
+    if (shell.layout === 2) {
+      if (importState.ready) void importState.execute();
+    } else if (shell.layout === 0 || importState.hasUnrouted) {
+      importState.review();
+    }
+    return;
+  }
+  // ⏎ confirms a plan that is up, then applies whatever is pending — a
+  // session or a search is a scope you cull like a folder. Only with nothing
+  // pending does ⏎ fall back to opening the focused result.
+  if (app.plan) void confirmApply();
+  else if (app.pending.length > 0) void requestApply();
+  else if (library.searchOpen) openFocusedResult();
+  else void requestApply();
 }
 
 /* ---- the action registry ---- */
@@ -1206,7 +1453,7 @@ export const ACTIONS: Action[] = [
     label: "keep the frame",
     group: VERDICT,
     icon: "✓",
-    note: "again clears it",
+    note: "again clears it — every verdict key moves on",
     when: culling,
     run: () => setVerdict("keep"),
   },
@@ -1218,6 +1465,15 @@ export const ACTIONS: Action[] = [
     note: "again clears it",
     when: culling,
     run: () => setVerdict("cut"),
+  },
+  {
+    id: "verdict-clear",
+    label: "clear the verdict",
+    group: VERDICT,
+    icon: "○",
+    note: "the whole selection, if there is one",
+    when: culling,
+    run: clearVerdict,
   },
   maskAction("r"),
   maskAction("j"),
@@ -1231,8 +1487,11 @@ export const ACTIONS: Action[] = [
     label: "loupe the focused frame",
     group: VIEW,
     icon: "◎",
-    note: "space closes it again",
-    when: culling,
+    note: "the same key closes it again",
+    // Loupe-first already is one, and it is drawn whatever the view says:
+    // flipping the view there changed nothing on screen and left the arrows
+    // stepping a row of a sheet nobody could see.
+    when: () => culling() && shell.layout !== LOUPE_FIRST,
     run: () => (app.view = app.view === "loupe" ? "grid" : "loupe"),
   },
   { id: "select-all", label: "select every frame", group: SELECT, icon: "▦", when: culling, run: () => app.selectAll() },
@@ -1293,36 +1552,30 @@ export const ACTIONS: Action[] = [
     group: FILES,
     icon: "▶",
     note: () => (app.plan ? "confirm the plan on screen" : `${app.pending.length} frame(s) pending`),
-    // Available wherever there is something to apply: a folder, a session or a
-    // search all cull the same way now that a plan spans folders. Each frame
-    // carries its own folder, so there are no foreign hashes to worry about.
-    when: () => app.pending.length > 0 || app.plan !== null,
-    run: () => {
-      if (app.plan) void confirmApply();
-      else void requestApply();
-    },
+    run: applyOrOpen,
   },
   {
     id: "undo",
-    label: "undo the last batch",
+    label: "undo",
     group: FILES,
     icon: "↺",
-    run: () => void flush().then(undo),
+    note: "the last decision key, then the last batch of files",
+    run: () => void undo(),
   },
   {
     id: "redo",
     label: "redo",
     group: FILES,
     icon: "↻",
-    note: "there is no redo stack yet",
-    run: () => app.notify("nothing to redo"),
+    note: "a decision that undo took back",
+    run: redo,
   },
   {
     id: "move-palette",
     label: "move frames to a folder",
     group: FILES,
     icon: "⇢",
-    note: "pick a destination",
+    note: "moves now — pick a destination",
     // Cull-only, like the verdict keys: the targets are the cull grid's
     // selection or focus, which MAP and IMPORT do not show as such — moving
     // files from there would act on frames the user cannot see.
@@ -1334,7 +1587,7 @@ export const ACTIONS: Action[] = [
     label: "copy frames to a folder",
     group: FILES,
     icon: "⇉",
-    note: "pick a destination",
+    note: "copies now — pick a destination",
     when: () => shell.mode === "cull" && app.targets.length > 0,
     run: () => palette.toggle("copy"),
   },

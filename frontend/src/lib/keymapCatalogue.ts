@@ -54,10 +54,11 @@ export const ACTION_GROUPS: ActionGroup[] = [
   {
     title: "Verdicts",
     actions: [
-      { id: "verdict-keep", label: "keep the frame", note: "pressing it again clears the verdict", scope: "cull", source: "config", chords: ["k"] },
-      { id: "verdict-cut", label: "cut the frame", note: "nothing leaves the disk until the plan is applied", scope: "cull", source: "config", chords: ["x"] },
-      { id: "mask-toggle-raw", label: "keep or drop the RAW half", note: "only meaningful on a pair", scope: "cull", source: "config", chords: ["r"] },
-      { id: "mask-toggle-jpeg", label: "keep or drop the JPEG half", note: "only meaningful on a pair", scope: "cull", source: "config", chords: ["j"] },
+      { id: "verdict-keep", label: "keep the frame", note: "moves on — pressing it again clears the verdict", scope: "cull", source: "config", chords: ["k"] },
+      { id: "verdict-cut", label: "cut the frame", note: "moves on — nothing leaves the disk until the plan is applied", scope: "cull", source: "config", chords: ["x"] },
+      { id: "verdict-clear", label: "clear the verdict", note: "the whole selection, if there is one", scope: "cull", source: "config", chords: ["u"] },
+      { id: "mask-toggle-raw", label: "keep or drop the RAW half", note: "moves on — only meaningful on a pair", scope: "cull", source: "config", chords: ["r"] },
+      { id: "mask-toggle-jpeg", label: "keep or drop the JPEG half", note: "moves on — only meaningful on a pair", scope: "cull", source: "config", chords: ["j"] },
     ],
   },
   {
@@ -84,7 +85,7 @@ export const ACTION_GROUPS: ActionGroup[] = [
       { id: "pane-left", label: "focus the left pane", note: "", scope: "shell", source: "shell", chords: ["mod+1", "shift+mod+1"] },
       { id: "pane-centre", label: "focus the centre pane", note: "", scope: "shell", source: "shell", chords: ["mod+2", "shift+mod+2"] },
       { id: "pane-right", label: "focus the right pane", note: "", scope: "shell", source: "shell", chords: ["mod+3", "shift+mod+3"] },
-      { id: "toggle-sidebar", label: "show or hide the sidebar", note: "", scope: "shell", source: "shell", chords: ["s"] },
+      { id: "toggle-sidebar", label: "show or hide the sidebar", note: "", scope: "shell", source: "shell", chords: ["mod+b"] },
     ],
   },
   {
@@ -109,8 +110,8 @@ export const ACTION_GROUPS: ActionGroup[] = [
     actions: [
       { id: "apply", label: "apply pending verdicts", note: "shows the plan first", scope: "global", source: "config", chords: ["Enter"] },
       { id: "write-metadata", label: "write metadata changes", note: "shows the write plan first", scope: "cull", source: "config", chords: ["mod+s"] },
-      { id: "undo", label: "undo last batch", note: "", scope: "global", source: "config", chords: ["mod+z"] },
-      { id: "redo", label: "redo", note: "comes in v0.2", scope: "global", source: "config", chords: ["shift+mod+z"] },
+      { id: "undo", label: "undo", note: "the last decision key, then the last batch of files", scope: "global", source: "config", chords: ["mod+z"] },
+      { id: "redo", label: "redo", note: "a decision that undo took back", scope: "global", source: "config", chords: ["shift+mod+z"] },
     ],
   },
   {
@@ -118,11 +119,11 @@ export const ACTION_GROUPS: ActionGroup[] = [
     actions: [
       { id: "keymap-overlay", label: "the keys overlay", note: "", scope: "global", source: "config", chords: ["?"] },
       { id: "open-settings", label: "settings", note: "this screen", scope: "global", source: "config", chords: ["mod+,"] },
-      { id: "command-palette", label: "command palette", note: "comes in v0.2", scope: "global", source: "config", chords: ["mod+k"] },
+      { id: "command-palette", label: "command palette", note: "everything, searchable", scope: "global", source: "config", chords: ["mod+k"] },
       { id: "search", label: "search the catalogue", note: "results replace the grid", scope: "global", source: "config", chords: ["/"] },
-      { id: "copy-palette", label: "copy destinations", note: "comes in v0.2", scope: "global", source: "config", chords: ["c"] },
-      { id: "move-palette", label: "move destinations", note: "comes in v0.2", scope: "global", source: "config", chords: ["m"] },
-      { id: "filter-palette", label: "filters", note: "comes in v0.2", scope: "global", source: "config", chords: ["f"] },
+      { id: "copy-palette", label: "copy frames to a folder", note: "copies now — shift+return queues it for the apply", scope: "cull", source: "config", chords: ["c"] },
+      { id: "move-palette", label: "move frames to a folder", note: "moves now — shift+return queues it for the apply", scope: "cull", source: "config", chords: ["m"] },
+      { id: "filter-palette", label: "filters", note: "by kind, verdict or rating", scope: "cull", source: "config", chords: ["f"] },
     ],
   },
 ];

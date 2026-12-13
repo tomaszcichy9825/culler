@@ -91,6 +91,10 @@ type BatchDTO struct {
 	// Unrouted is the frames the batch copied somewhere and which stayed where
 	// they were. They keep their verdict and lose their destination.
 	Unrouted []FrameKeyDTO `json:"unrouted"`
+	// Reshaped is the frames that lost one half and kept the other: a keep on
+	// the JPEG alone drops the RAW and leaves the frame where it is. They are
+	// still on disk, so the grid must not drop them — it rereads them instead.
+	Reshaped []FrameKeyDTO `json:"reshaped"`
 }
 
 // ApplyService turns recorded decisions into file operations.
@@ -238,8 +242,7 @@ func (s *ApplyService) ApplyScope(refs []FrameRef) (BatchDTO, error) {
 // and clears the decisions the batch carried out. exportDirs are the folders an
 // auto-export refreshes after the files have moved.
 func (s *ApplyService) run(items []planned, trasher platform.Trasher, exportDirs []string) (BatchDTO, error) {
-	cfg := s.app.Config()
-	rules, err := planRules(cfg)
+	rules, err := planRules(s.app.Config())
 	if err != nil {
 		return BatchDTO{}, err
 	}
@@ -247,7 +250,14 @@ func (s *ApplyService) run(items []planned, trasher platform.Trasher, exportDirs
 	if err != nil {
 		return BatchDTO{}, err
 	}
+	return s.execute(p, trasher, exportDirs)
+}
 
+// execute runs a built plan as one journal batch and clears the decisions the
+// batch carried out. It is shared by an apply and by a move or copy that
+// happens now, so both journal, verify and undo the same way.
+func (s *ApplyService) execute(p plan, trasher platform.Trasher, exportDirs []string) (BatchDTO, error) {
+	cfg := s.app.Config()
 	var batch journal.Batch
 	if len(p.actions) > 0 {
 		jrnl, err := s.app.openJournal()
@@ -321,19 +331,72 @@ func distinctDirs(refs []FrameRef) []string {
 	return dirs
 }
 
-// Undo reverses the most recent batch that has not already been undone.
-func (s *ApplyService) Undo() error {
+// UndoPreviewDTO names the batch an undo would reverse, so the user can be
+// told what is about to come back before any file moves. A journal outlives
+// the session that wrote it: the batch may be minutes old or months.
+type UndoPreviewDTO struct {
+	ID          string `json:"id"`
+	Description string `json:"description"`
+	Time        string `json:"time"` // RFC3339
+	// Files is how many file operations the batch carried out, which is how
+	// many an undo would try to reverse.
+	Files int `json:"files"`
+}
+
+// UndoPreview reports the batch Undo would reverse, and reverses nothing.
+func (s *ApplyService) UndoPreview() (UndoPreviewDTO, error) {
+	_, target, err := s.undoTarget()
+	if err != nil {
+		return UndoPreviewDTO{}, err
+	}
+	out := UndoPreviewDTO{ID: target.ID, Description: target.Description}
+	if !target.Time.IsZero() {
+		out.Time = target.Time.Format(time.RFC3339)
+	}
+	for _, a := range target.Actions {
+		if a.Outcome == journal.OutcomeOK {
+			out.Files++
+		}
+	}
+	return out, nil
+}
+
+// undoTarget opens the journal and picks the batch an undo acts on.
+func (s *ApplyService) undoTarget() (*journal.Journal, journal.Batch, error) {
 	jrnl, err := s.app.openJournal()
 	if err != nil {
-		return err
+		return nil, journal.Batch{}, err
 	}
 	batches, err := jrnl.ReadAll()
 	if err != nil {
-		return err
+		return nil, journal.Batch{}, err
 	}
 	target, ok := pickUndoTarget(batches)
 	if !ok {
-		return errors.New("nothing to undo")
+		return nil, journal.Batch{}, errors.New("nothing to undo")
+	}
+	return jrnl, target, nil
+}
+
+// UndoBatch reverses the batch the user was shown, and refuses if that is no
+// longer the one an undo would pick: something applied in between, and
+// reversing it instead would bring back files nobody was asked about.
+func (s *ApplyService) UndoBatch(id string) error {
+	_, target, err := s.undoTarget()
+	if err != nil {
+		return err
+	}
+	if target.ID != id {
+		return errors.New("the last batch changed since it was shown — press undo again")
+	}
+	return s.Undo()
+}
+
+// Undo reverses the most recent batch that has not already been undone.
+func (s *ApplyService) Undo() error {
+	jrnl, target, err := s.undoTarget()
+	if err != nil {
+		return err
 	}
 	// Undo needs no trasher: it moves files back to where the journal says
 	// they came from and removes the copies it made. Verification carries over
@@ -843,6 +906,23 @@ type consumed struct {
 	routed  []decide.DestinationItem
 	pruned  []catalog.FrameKey
 	record  []journal.ClearedDecision
+	// reshaped is the pruned frames that still have a half on disk. The
+	// catalogue forgets them whole and relearns them from what survived; the
+	// grid must keep them.
+	reshaped map[catalog.FrameKey]bool
+}
+
+// halfSurvives reports whether a frame whose actions all succeeded still has a
+// RAW or a JPEG where it was: one that its actions neither trashed nor moved.
+func halfSurvives(it planned) bool {
+	gone := make(map[string]bool, len(it.actions))
+	for _, a := range it.actions {
+		if a.Verb == ops.VerbTrash || a.Verb == ops.VerbMove {
+			gone[a.Src] = true
+		}
+	}
+	return (it.group.Raw != nil && !gone[it.group.Raw.Path]) ||
+		(it.group.Jpeg != nil && !gone[it.group.Jpeg.Path])
 }
 
 // consumedBy works out which decisions a batch's outcomes consumed. A frame
@@ -896,7 +976,14 @@ func consumedBy(items []planned, batch journal.Batch) consumed {
 				Verdict: string(it.record.Verdict), Mask: string(it.record.Mask),
 				Destination: it.record.Destination, Verb: string(it.record.Verb), Files: files,
 			})
-			c.pruned = append(c.pruned, catalog.FrameKey{Hash: it.hash, Dir: it.group.Dir, Stem: it.group.Stem})
+			key := catalog.FrameKey{Hash: it.hash, Dir: it.group.Dir, Stem: it.group.Stem}
+			c.pruned = append(c.pruned, key)
+			if halfSurvives(it) {
+				if c.reshaped == nil {
+					c.reshaped = map[catalog.FrameKey]bool{}
+				}
+				c.reshaped[key] = true
+			}
 		} else if it.record.Destination != "" && len(files) > 0 {
 			c.routed = append(c.routed, decide.DestinationItem{
 				Hash: it.hash, Dir: it.group.Dir, Stem: it.group.Stem, Destination: "",
@@ -1110,7 +1197,12 @@ func destroyed(b journal.Batch) bool {
 func consumedDTO(b journal.Batch, c consumed) BatchDTO {
 	dto := batchDTO(b)
 	for _, key := range c.pruned {
-		dto.Removed = append(dto.Removed, FrameKeyDTO{Dir: key.Dir, Stem: key.Stem, Hash: key.Hash})
+		frame := FrameKeyDTO{Dir: key.Dir, Stem: key.Stem, Hash: key.Hash}
+		if c.reshaped[key] {
+			dto.Reshaped = append(dto.Reshaped, frame)
+		} else {
+			dto.Removed = append(dto.Removed, frame)
+		}
 	}
 	for _, item := range c.routed {
 		dto.Unrouted = append(dto.Unrouted, FrameKeyDTO{Dir: item.Dir, Stem: item.Stem, Hash: item.Hash})

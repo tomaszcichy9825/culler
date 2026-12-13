@@ -75,6 +75,7 @@
     // Tab walks the same list ⌥1–3 jumps around in, so the two sit together.
     if (shell.nextLayout() !== null) out.push({ key: "⇥", label: "cycle layout" });
     if (app.view !== "loupe") out.push({ key: "space", label: "loupe" });
+    if (shell.mode === "cull" && app.targets.length > 0) out.push({ key: "m / c", label: "move / copy now" });
     return out;
   });
 </script>
@@ -101,8 +102,8 @@
     {#if app.selection.size > 0}
       <span class="count strong">{app.selection.size} selected</span>
     {/if}
-    {#if app.pending.length > 0}
-      <span class="count decided">{app.pending.length} decided</span>
+    {#if app.decided.length > 0}
+      <span class="count decided">{app.decided.length} decided</span>
     {/if}
     <span class="count">{app.groups.length} frames</span>
   </div>

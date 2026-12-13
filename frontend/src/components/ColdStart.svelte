@@ -114,7 +114,7 @@
     {
       key: key("keymap-overlay", "?"),
       name: "keys",
-      note: "every binding, read from config.toml",
+      note: "every binding, read from config.json",
       primary: false,
       run: () => (app.overlay = true),
     },

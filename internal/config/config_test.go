@@ -94,6 +94,7 @@ func TestDefaultKeymapCoversEveryAction(t *testing.T) {
 		"enter-compare":    "shift+c",
 		"write-metadata":   "mod+s",
 		"keymap-overlay":   "?",
+		"verdict-clear":    "u",
 	}
 
 	for action, chord := range want {

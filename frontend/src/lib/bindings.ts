@@ -29,6 +29,8 @@ export type {
   PlanDTO,
   RatingItem,
   ResultDTO,
+  RouteRef,
+  UndoPreviewDTO,
   VerdictItem,
 } from "../../bindings/github.com/tomaszcichy9825/culler/internal/app/index.js";
 

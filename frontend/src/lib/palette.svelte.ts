@@ -10,8 +10,17 @@
 // The grid filter lives here too. It is a view over app.groups, never a write
 // to it — nothing in this module changes a frame or a verdict.
 
-import { DecisionService, LibraryIndexService } from "./bindings";
-import type { DestinationDTO, GroupDTO, LibraryFolderDTO, LibraryFoldersDTO } from "./bindings";
+import { ApplyService, DecisionService, LibraryIndexService, LibraryService } from "./bindings";
+import type {
+  BatchDTO,
+  DestinationDTO,
+  DirEntryDTO,
+  GroupDTO,
+  LibraryFolderDTO,
+  LibraryFoldersDTO,
+  PlanDTO,
+  RouteRef,
+} from "./bindings";
 import { gridSort } from "./sort.svelte";
 import { app } from "./state.svelte";
 import { verdictOf } from "./verdict";
@@ -347,6 +356,18 @@ class LibraryFolders {
 }
 
 export const libraryFolders = new LibraryFolders();
+
+/* ---- moving and copying now ----
+   The backend calls behind a move or copy that happens on ⏎, and behind the
+   two ways of naming a folder nobody has used yet: completing a typed path
+   from the disk, and the native chooser. One object, so the bench can answer
+   them without a running app. */
+export const routePort = {
+  plan: (refs: RouteRef[], dest: string, verb: string): Promise<PlanDTO> => ApplyService.PlanRoute(refs, dest, verb),
+  run: (refs: RouteRef[], dest: string, verb: string): Promise<BatchDTO> => ApplyService.Route(refs, dest, verb),
+  dirs: (path: string): Promise<DirEntryDTO[] | null> => LibraryService.ListDirs(path),
+  pick: (): Promise<string> => LibraryService.PickFolder(),
+};
 
 /**
  * leafOf is the last part of a destination, which is what a chip on a tile has

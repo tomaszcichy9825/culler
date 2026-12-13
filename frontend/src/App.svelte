@@ -6,7 +6,7 @@
   // The shell is the same on every screen: a title bar, three panes and a
   // status bar. A mode is a set of pane bodies, nothing more.
 
-  import { tick, untrack } from "svelte";
+  import { untrack } from "svelte";
   import ApplyBar from "./components/ApplyBar.svelte";
   import Grid from "./components/Grid.svelte";
   import Inspector from "./components/Inspector.svelte";
@@ -22,20 +22,20 @@
   import Palettes from "./components/Palettes.svelte";
   import SettingsView from "./components/SettingsView.svelte";
   import TableView from "./components/TableView.svelte";
-  import { runAction, openFolder as openFolderAction } from "./lib/actions";
+  import { chooseLayout, runAction, openFolder as openFolderAction } from "./lib/actions";
   import { ExifService, ImportService, LibraryIndexService, MapService, RejectsService } from "./lib/bindings";
   import { setVerdictFor } from "./lib/decisions";
   import { exifState } from "./lib/exif.svelte";
   import ImportCentre from "./components/import/ImportCentre.svelte";
   import ImportLeft from "./components/import/ImportLeft.svelte";
   import ImportRight from "./components/import/ImportRight.svelte";
-  import { connectImport, importState, onOpenFolder as onImportOpen, watchImportProgress } from "./lib/import.svelte";
+  import { connectImport, onOpenFolder as onImportOpen, watchImportProgress } from "./lib/import.svelte";
   import MapCentre from "./components/map/MapCentre.svelte";
   import MapLeft from "./components/map/MapLeft.svelte";
   import MapRight from "./components/map/MapRight.svelte";
   import GeotagDialog from "./components/map/GeotagDialog.svelte";
   import { geotag } from "./lib/geotag.svelte";
-  import { connectMap, mapState, onOpenFrame, watchMapProgress } from "./lib/map.svelte";
+  import { connectMap, onOpenFrame, watchMapProgress } from "./lib/map.svelte";
   import RejectsDialog from "./components/RejectsDialog.svelte";
   import { connectRejects, rejects, watchRejectsProgress } from "./lib/rejects.svelte";
   import { connectCatalog, library, onOpenFolder, watchCatalogProgress } from "./lib/library.svelte";
@@ -48,8 +48,6 @@
   import TitleBar from "./components/TitleBar.svelte";
   import Toast from "./components/Toast.svelte";
   import {
-    cancelApply,
-    confirmApply,
     copyPath,
     extendFocus,
     lastFolder,
@@ -57,47 +55,20 @@
     markNetwork,
     migrateRoots,
     openFolder,
-    pickRoot,
-    requestApply,
     selectFrame,
     showSearchResults,
-    undo,
     watchApplyProgress,
     watchScanProgress,
     watchScanStream,
   } from "./lib/actions";
   import { flush } from "./lib/decisions";
   import { buildLookup, eventSignature, inMapRegion, ownsKeys, unshiftedSignature } from "./lib/keymap";
-  import { CONTACT_SHEET, LOUPE_FIRST, shell } from "./lib/shell.svelte";
+  import { shell } from "./lib/shell.svelte";
   import type { Pane } from "./lib/shell.svelte";
-  import { app, picker, tree } from "./lib/state.svelte";
+  import { app } from "./lib/state.svelte";
 
   /** How far one arrow press pans the zoomed loupe, in image pixels. */
   const PAN_STEP = 120;
-
-  /** Bound but not built yet; they toast rather than doing nothing. */
-  const laterActions: Record<string, string> = {
-    redo: "nothing to redo",
-  };
-
-
-  const modeActions: Record<string, number> = {
-    "mode-cull": 0,
-    "mode-map": 1,
-    "mode-import": 2,
-  };
-
-  const paneActions: Record<string, Pane> = {
-    "pane-left": "left",
-    "pane-centre": "centre",
-    "pane-right": "right",
-  };
-
-  const layoutActions: Record<string, number> = {
-    "layout-1": 0,
-    "layout-2": 1,
-    "layout-3": 2,
-  };
 
   /**
    * The four focus actions and the step each one means, so Shift held with any
@@ -123,32 +94,6 @@
   // unconditionally by the shell itself: they only say where each mode lands
   // when it is next entered.
   if (lastFolder() !== "") shell.restoreMode();
-
-  /**
-   * CULL's first two sub-layouts are the grid and one frame at a time, which
-   * the app already has as its two views — so choosing a layout and the view
-   * have to agree, or the segmented control starts lying.
-   */
-  function chooseLayout(index: number) {
-    if (!shell.setLayout(index)) return;
-    if (shell.mode !== "cull") return;
-    if (index === LOUPE_FIRST && app.groups.length > 0) {
-      app.view = "loupe";
-      return;
-    }
-    app.view = "grid";
-    app.resetZoom();
-  }
-
-  /**
-   * Tab walks the current mode's sub-layouts in order, wrapping. The mode
-   * decides how many there are, so nothing here knows that CULL has three.
-   */
-  function cycleLayout() {
-    const next = shell.nextLayout();
-    if (next === null) return;
-    chooseLayout(next);
-  }
 
   // Hand the generated services to the stores that were written against
   // injectable ports, so their components work in the harness and here alike.
@@ -315,103 +260,6 @@
     });
   });
 
-  function escape() {
-    // Geotagging is the frontmost thing when it is up: back out of the confirm,
-    // then out of armed placement, before anything else unwinds.
-    if (geotag.plan !== null) {
-      geotag.cancel();
-      return;
-    }
-    if (geotag.armed) {
-      geotag.disarm();
-      return;
-    }
-    if (settings.open) {
-      settings.open = false;
-      return;
-    }
-    // The rejects dialog is the one permanent-deletion prompt, so Esc must
-    // always close it even when the pointer has taken focus off its panel.
-    if (rejects.open) {
-      rejects.cancel();
-      return;
-    }
-    if (exifState.plan !== null) {
-      exifState.plan = null;
-      return;
-    }
-    if (library.storageOpen) {
-      library.storageOpen = false;
-      return;
-    }
-    if (app.compare !== null) {
-      app.compare = null;
-      return;
-    }
-    if (app.plan) {
-      cancelApply();
-      return;
-    }
-    if (app.overlay) {
-      app.overlay = false;
-      return;
-    }
-    if (app.view === "loupe") {
-      if (app.zoom) {
-        app.resetZoom();
-        return;
-      }
-      app.view = "grid";
-      if (shell.mode === "cull") shell.setLayout(CONTACT_SHEET);
-      return;
-    }
-    // Search comes after the loupe: a result opened full-frame gives the loupe
-    // back first, and the second Esc gives the folder back.
-    if (library.searchOpen) {
-      library.closeSearch();
-      return;
-    }
-    if (shell.releasePane()) return;
-    app.clearSelection();
-  }
-
-  /** The sidebar's controls only exist while it is open, so reveal it first. */
-  async function revealSidebar() {
-    if (!app.sidebar) {
-      app.sidebar = true;
-      await tick();
-    }
-  }
-
-  async function focusPath() {
-    await revealSidebar();
-    picker.focus();
-  }
-
-  async function focusTree() {
-    await revealSidebar();
-    if (library.treeRoots.length === 0) {
-      app.notify("no folders yet — add one to start the tree");
-      picker.focus();
-      return;
-    }
-    tree.focus();
-  }
-
-  /**
-   * While the search is up the grid is holding index results, and ⏎ on one
-   * means "take me to it" rather than "apply what I have decided" — there is
-   * nothing to apply to a folder that is not open.
-   */
-  function openFocusedResult() {
-    const focused = app.groups[app.focusIndex];
-    if (focused === undefined) {
-      app.notify("nothing to open");
-      return;
-    }
-    library.openAt(focused.dir, focused.hash);
-  }
-
   function run(action: string, extend = false) {
     // Shift with a focus key is the same movement carrying the selection with
     // it, so it goes to the one stepper rather than to the registry — the
@@ -423,112 +271,12 @@
       extendFocus(dx, dy);
       return;
     }
-    // The registry runs everything it knows; the switch below keeps the
-    // shell-owned behaviours (escape unwinding, layout cycling, apply flow)
-    // that need this component's own state.
-    switch (action) {
-      case "escape":
-      case "cycle-layout":
-      case "apply":
-      case "zoom":
-        break; // shell-owned, handled below
-      default:
-        if (runAction(action)) return;
-    }
-    switch (action) {
-      case "cycle-layout":
-        cycleLayout();
-        break;
-      case "zoom":
-        // The loupe is cull's; from MAP or IMPORT the key must not zoom a
-        // loupe the user cannot see (app.view survives a mode switch), and
-        // the map zooms with its own − and + keys.
-        if (shell.mode !== "cull") break;
-        if (app.view !== "loupe") {
-          app.notify("zoom works in the loupe — Tab to open it");
-          break;
-        }
-        if (app.zoom) app.resetZoom();
-        else app.zoom = true;
-        break;
-      case "escape":
-        escape();
-        break;
-      case "apply":
-        // A geotag confirm is the frontmost plan when it is up.
-        if (geotag.plan !== null) {
-          void geotag.confirm();
-          break;
-        }
-        // Outside cull, ⏎ means what the pane on screen advertises — never the
-        // apply flow, which would put the trash confirm over a grid the user
-        // cannot see. The map opens the focused frame; IMPORT's screens each
-        // draw their own ⏎ button, so the press does what that button says.
-        if (shell.mode === "map") {
-          mapState.open();
-          break;
-        }
-        if (shell.mode === "import") {
-          if (shell.layout === 2) {
-            if (importState.ready) void importState.execute();
-          } else if (shell.layout === 0 || importState.hasUnrouted) {
-            importState.review();
-          }
-          break;
-        }
-        if (shell.mode !== "cull") break;
-        // ⏎ confirms a plan that is up, then applies whatever has been decided
-        // — a session or a search is a scope you cull like a folder, now that
-        // apply spans folders. Only with nothing decided does ⏎ fall back to
-        // opening the focused result, which is what browsing a search wants.
-        if (app.plan) void confirmApply();
-        else if (app.pending.length > 0) void requestApply();
-        else if (library.searchOpen) openFocusedResult();
-        else void requestApply();
-        break;
-      case "undo":
-        void flush().then(undo);
-        break;
-      case "keymap-overlay":
-        app.overlay = !app.overlay;
-        break;
-      case "toggle-sidebar":
-        app.sidebar = !app.sidebar;
-        break;
-      case "focus-path":
-        void focusPath();
-        break;
-      case "focus-tree":
-        void focusTree();
-        break;
-      case "copy-path":
-        void copyPath();
-        break;
-      case "add-root":
-        void pickRoot();
-        break;
-      default:
-        // Verdict, mask, rating, selection and focus movement are NOT handled
-        // here. They are registry actions guarded by `culling` (or hasFrames),
-        // and runAction above is their one dispatcher — reaching this switch
-        // for one means the guard declined (not in cull, no frames, or a
-        // palette is open), so it must do nothing. Handling them here as a
-        // fallback drove the hidden grid from MAP and IMPORT: verdicts landed
-        // on frames the user could not see, and ⌘A in MAP selected the whole
-        // folder invisibly and armed "place N selected" over all of it.
-        if (action in modeActions) {
-          shell.setModeByIndex(modeActions[action]);
-        } else if (action in paneActions) {
-          shell.focusPane(paneActions[action]);
-          // Focusing the left pane hands the keyboard to the tree, so the
-          // arrows drive folders — the pane treatment alone changed nothing.
-          if (paneActions[action] === "left" && shell.mode === "cull") void focusTree();
-        } else if (action in layoutActions) {
-          chooseLayout(layoutActions[action]);
-        } else if (action in laterActions) {
-          app.notify(laterActions[action]);
-        }
-    }
+    // Everything else is the registry's, and only the registry's. This used
+    // to keep a second copy of escape, apply, zoom and the layout keys, and a
+    // fallback switch behind runAction: the copies drifted — "back out" from
+    // the palette skipped half of what Esc unwound — and the fallback ran
+    // actions the registry had just declined.
+    runAction(action);
   }
 
   /**
@@ -538,40 +286,49 @@
    * arrow panning, and two ways out.
    */
   function handleCompareKey(e: KeyboardEvent): boolean {
-    if (e.metaKey || e.ctrlKey || e.altKey) return false;
-    switch (e.key) {
-      case "Tab":
+    // The keys compare shares with the grid are read through the keymap, so a
+    // remapped verdict or zoom key is the same key here as everywhere else.
+    switch (lookup.get(eventSignature(e))) {
+      case "cycle-layout":
         compareApi.switchSide();
         return true;
-      case "w":
-        compareApi.wins();
-        return true;
-      case "k":
+      case "verdict-keep":
         compareApi.verdict("keep");
         return true;
-      case "x":
+      case "verdict-cut":
         compareApi.verdict("cut");
+        return true;
+      case "zoom":
+        compareApi.toggleZoom();
+        return true;
+      case "focus-left":
+        compareApi.pan(-PAN_STEP, 0);
+        return true;
+      case "focus-right":
+        compareApi.pan(PAN_STEP, 0);
+        return true;
+      case "focus-up":
+        compareApi.pan(0, -PAN_STEP);
+        return true;
+      case "focus-down":
+        compareApi.pan(0, PAN_STEP);
+        return true;
+      // The chord that opened compare closes it, and so does backing out.
+      case "enter-compare":
+      case "escape":
+        compareApi.exit();
+        return true;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return true;
+    // Compare's own keys, which mean nothing outside it.
+    switch (e.key) {
+      case "w":
+        compareApi.wins();
         return true;
       case "l":
         compareApi.togglePanLock();
         return true;
-      case "z":
-        compareApi.toggleZoom();
-        return true;
-      case "ArrowLeft":
-        compareApi.pan(-PAN_STEP, 0);
-        return true;
-      case "ArrowRight":
-        compareApi.pan(PAN_STEP, 0);
-        return true;
-      case "ArrowUp":
-        compareApi.pan(0, -PAN_STEP);
-        return true;
-      case "ArrowDown":
-        compareApi.pan(0, PAN_STEP);
-        return true;
       case "c":
-      case "Escape":
         compareApi.exit();
         return true;
     }
