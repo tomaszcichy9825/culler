@@ -1,5 +1,9 @@
 <script lang="ts">
-  // The image, large, with 1:1 zoom and panning.
+  // The image, large, with zoom and panning.
+  //
+  // The wheel and a trackpad pinch zoom towards the pointer, from the fitted
+  // size to twice 1:1; a double-click and the zoom key jump between fitted and
+  // 1:1; a drag or the arrows pan.
   //
   // Internal to the two loupe screens rather than part of their contract: both
   // draw the same stage and differ only in what floats on top of it, so the
@@ -24,7 +28,9 @@
 
   let imgEl = $state<HTMLImageElement | null>(null);
   let stage = $state<HTMLDivElement | null>(null);
-  let scale = $state(1);
+  /** How much larger than fitted the image is at one image pixel per screen pixel. */
+  let oneToOne = $state(1);
+  let scale = $derived(!app.zoom ? 1 : app.magnify > 0 ? app.magnify : oneToOne);
   let dragging = $state(false);
   let dragX = 0;
   let dragY = 0;
@@ -66,11 +72,7 @@
   // 1:1 means one image pixel per screen pixel, so the factor is however much
   // the preview was shrunk to fit the stage.
   function measure() {
-    if (!app.zoom || !imgEl || imgEl.clientWidth === 0) {
-      scale = 1;
-      return;
-    }
-    scale = Math.max(1, imgEl.naturalWidth / imgEl.clientWidth);
+    oneToOne = imgEl && imgEl.clientWidth > 0 ? Math.max(1, imgEl.naturalWidth / imgEl.clientWidth) : 1;
   }
 
   $effect(() => {
@@ -79,6 +81,87 @@
     src;
     measure();
   });
+
+  /** Where a pointer is, measured from the centre of the stage. */
+  function fromCentre(e: { clientX: number; clientY: number }): [number, number] {
+    const r = stage!.getBoundingClientRect();
+    return [e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)];
+  }
+
+  /**
+   * zoomTo sets the magnification and keeps the point of the photograph under
+   * (x, y) where it is, so zooming goes towards what the pointer is on rather
+   * than towards the middle. Zooming back out to the fitted size is the same as
+   * leaving the zoom.
+   */
+  function zoomTo(to: number, x: number, y: number) {
+    const from = scale;
+    to = Math.min(to, Math.max(2, oneToOne * 2));
+    if (to <= 1.01) {
+      app.resetZoom();
+      return;
+    }
+    // On screen a point u of the image sits at scale × (u + pan) from the
+    // centre, so holding it still across a change of scale moves the pan by
+    // the difference of the two reciprocals.
+    app.panX += x * (1 / to - 1 / from);
+    app.panY += y * (1 / to - 1 / from);
+    app.zoom = true;
+    app.magnify = to;
+    clamp();
+  }
+
+  // A mouse wheel arrives in large steps and a trackpad in many small ones;
+  // a pinch is a wheel with ctrl held everywhere but WebKit, which sends its
+  // own gesture events carrying the scale since the fingers went down.
+  function onWheel(e: WheelEvent) {
+    if (!imgEl) return;
+    e.preventDefault();
+    const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    const [x, y] = fromCentre(e);
+    zoomTo(scale * Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0015)), x, y);
+  }
+
+  let pinchFrom = 1;
+
+  function onGestureStart(e: Event) {
+    e.preventDefault();
+    pinchFrom = scale;
+  }
+
+  function onGestureChange(e: Event) {
+    e.preventDefault();
+    const g = e as Event & { scale: number; clientX: number; clientY: number };
+    const [x, y] = fromCentre(g);
+    zoomTo(pinchFrom * g.scale, x, y);
+  }
+
+  // Bound by hand: the wheel has to be cancellable or the page scrolls, and
+  // the gesture events are not ones Svelte knows the names of.
+  $effect(() => {
+    const el = stage;
+    if (!el) return;
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", onGestureStart);
+    el.addEventListener("gesturechange", onGestureChange);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("gesturestart", onGestureStart);
+      el.removeEventListener("gesturechange", onGestureChange);
+    };
+  });
+
+  function onDblClick(e: MouseEvent) {
+    if (app.zoom) {
+      app.resetZoom();
+      return;
+    }
+    const [x, y] = fromCentre(e);
+    zoomTo(oneToOne, x, y);
+    // 1:1 by name rather than by number, so it stays 1:1 if a sharper image
+    // arrives for the same frame.
+    if (app.zoom) app.magnify = 0;
+  }
 
   /** clamp keeps the pan within the part of the image that is off stage. */
   function clamp() {
@@ -144,6 +227,7 @@
   onpointermove={onPointerMove}
   onpointerup={onPointerUp}
   onpointercancel={onPointerUp}
+  ondblclick={onDblClick}
 >
   {#if group && url !== ""}
     <img

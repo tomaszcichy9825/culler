@@ -402,7 +402,7 @@ async function run() {
     },
     { name: "loupe-first", proof: ".loupe-first .panel", enter: () => shell.setLayout(1), leave: () => shell.setLayout(0) },
     { name: "table", proof: ".table .scroller", enter: () => shell.setLayout(2), leave: () => shell.setLayout(0) },
-    { name: "loupe overlay", proof: "section.overlay", enter: () => (app.view = "loupe"), leave: () => (app.view = "grid") },
+    { name: "photo only", proof: "section.photo .stage", enter: () => (app.view = "loupe"), leave: () => (app.view = "grid") },
     {
       name: "compare",
       proof: ".compare .panes",

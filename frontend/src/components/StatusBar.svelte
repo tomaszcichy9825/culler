@@ -74,7 +74,7 @@
     out.push({ key: "⌥1–3", label: "layout" });
     // Tab walks the same list ⌥1–3 jumps around in, so the two sit together.
     if (shell.nextLayout() !== null) out.push({ key: "⇥", label: "cycle layout" });
-    if (app.view !== "loupe") out.push({ key: "space", label: "loupe" });
+    if (shell.mode === "cull") out.push({ key: "space", label: "photo only" });
     if (shell.mode === "cull" && app.targets.length > 0) out.push({ key: "m / c", label: "move / copy now" });
     return out;
   });

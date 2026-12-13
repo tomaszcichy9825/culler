@@ -22,7 +22,7 @@ import type { GroupDTO } from "../lib/bindings";
 import { app, loupe } from "../lib/state.svelte";
 import Filmstrip from "../components/Filmstrip.svelte";
 import LoupeFirst from "../components/LoupeFirst.svelte";
-import LoupeOverlay from "../components/LoupeOverlay.svelte";
+import PhotoOnly from "../components/PhotoOnly.svelte";
 
 interface Result {
   name: string;
@@ -348,7 +348,11 @@ function loupeFirst() {
     getComputedStyle(host.querySelector<HTMLElement>(".verdict-badge")!).backgroundColor,
     "rgba(14, 16, 19, 0.86)",
   );
-  eq("loupe-first · hint chips", texts(host, ".hints .chip").join(" · "), "Z 1:1 · C compare · Tab grid");
+  eq(
+    "loupe-first · hint chips",
+    texts(host, ".hints .chip").join(" · "),
+    "Z 1:1 · C compare · Tab grid · Space photo only",
+  );
   check(
     "loupe-first · chips take no pointer events",
     getComputedStyle(host.querySelector<HTMLElement>(".float")!).pointerEvents === "none",
@@ -424,71 +428,56 @@ function loupeFirstStates() {
   sized.remove();
 }
 
-// ---- the overlay (2b) --------------------------------------------------------
+// ---- the photograph alone (space) -------------------------------------------
 
-function loupeOverlay() {
-  const ratings: number[] = [];
-  const picked: number[] = [];
-  const host = stage(1440, 800);
-  mount(LoupeOverlay, {
-    target: host,
-    props: {
-      groups,
-      index: 0,
-      onfocus: (i: number) => picked.push(i),
-      onrating: (n: number) => ratings.push(n),
-    },
-  });
+/**
+ * windowed is a stage that stands in for the window: a transform makes it the
+ * containing block for a fixed child, so a view that covers the window can be
+ * measured at whatever size the bench asks for.
+ */
+function windowed(width: number, height: number): HTMLDivElement {
+  const el = stage(width, height);
+  el.style.transform = "translateZ(0)";
+  return el;
+}
+
+function photoOnly() {
+  const host = windowed(1440, 800);
+  mount(PhotoOnly, { target: host, props: { groups, index: 0 } });
   flushSync();
 
-  const overlay = host.querySelector<HTMLElement>(".overlay")!;
-  const style = getComputedStyle(overlay);
-  check("overlay · is opaque, so no grid shows through", !style.backgroundColor.startsWith("rgba"), style.backgroundColor);
-  eq("overlay · runs to the edges", `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom}`, "0px 0px 0px");
-  check("overlay · covers its parent", style.position === "absolute", style.position);
-
-  const card = host.querySelector<HTMLElement>(".card")!;
-  eq("overlay · info card is 268px", Math.round(card.getBoundingClientRect().width), 268);
-  eq("overlay · filename", text(card.querySelector(".name")), groups[0].stem);
-  eq("overlay · five dots", card.querySelectorAll(".dot").length, 5);
-  eq("overlay · rating 3 fills three", card.querySelectorAll(".dot.on").length, 3);
-  click(card.querySelectorAll(".dot")[1]);
-  eq("overlay · clicking the second dot rates 2", ratings.at(-1), 2);
-
-  eq("overlay · file rows", card.querySelectorAll(".file").length, 2);
-  check(
-    "overlay · both halves kept under an unmasked keep",
-    [...card.querySelectorAll(".file")].every((r) => r.className.includes("kept")),
-    [...card.querySelectorAll(".file")].map((r) => r.className).join(" / "),
+  const photo = host.querySelector<HTMLElement>(".photo")!;
+  const style = getComputedStyle(photo);
+  eq("photo only · is fixed over the window", style.position, "fixed");
+  const r = photo.getBoundingClientRect();
+  eq("photo only · and covers all of it", `${Math.round(r.width)}×${Math.round(r.height)}`, "1440×800");
+  check("photo only · is opaque, so nothing shows through", !style.backgroundColor.startsWith("rgba"), style.backgroundColor);
+  const box = host.querySelector<HTMLElement>(".stage")!.getBoundingClientRect();
+  eq("photo only · the stage is the whole view", `${Math.round(box.width)}×${Math.round(box.height)}`, "1440×800");
+  eq(
+    "photo only · no chips, badge, card or filmstrip",
+    host.querySelectorAll(".chip, .verdict-badge, .card, .strip, .hints").length,
+    0,
   );
+  eq("photo only · a kept frame carries the keep stripe", host.querySelectorAll(".stripe.keep").length, 1);
+  host.remove();
 
-  // Here the key sits beside its value, not above it.
-  const key = card.querySelector<HTMLElement>(".fkey")!;
-  const val = card.querySelector<HTMLElement>(".fval")!;
-  eq("overlay · key column is 78px", Math.round(key.getBoundingClientRect().width), 78);
-  check(
-    "overlay · facts run key beside value",
-    Math.abs(key.getBoundingClientRect().top - val.getBoundingClientRect().top) < 2,
-    `key ${key.getBoundingClientRect().top}, value ${val.getBoundingClientRect().top}`,
-  );
-  eq("overlay · fact row height", Math.round(key.parentElement!.getBoundingClientRect().height), 19);
+  const cut = windowed(800, 500);
+  mount(PhotoOnly, { target: cut, props: { groups, index: 2 } });
+  flushSync();
+  eq("photo only · a cut frame carries the cut stripe", cut.querySelectorAll(".stripe.cut").length, 1);
+  cut.remove();
 
-  eq("overlay · verdict badge", text(host.querySelector(".verdict-badge")), "KEEP · RAW + JPEG");
-  eq("overlay · hint chips", texts(host, ".hints .chip").join(" · "), "z 1:1 · c compare · space close");
-
-  const strip = host.querySelector<HTMLElement>(".strip")!;
-  eq("overlay · filmstrip is 78px", Math.round(strip.getBoundingClientRect().height), 78);
-  eq("overlay · filmstrip has no captions", strip.querySelectorAll(".stem").length, 0);
-  const thumb = strip.querySelector<HTMLElement>(".thumb")!.getBoundingClientRect();
-  eq("overlay · filmstrip thumb 96×62", `${Math.round(thumb.width)}×${Math.round(thumb.height)}`, "96×62");
-  eq("overlay · filmstrip keeps its verdict stripes", strip.querySelectorAll(".stripe").length, groups.length);
-  click(strip.querySelectorAll(".frame")[6]);
-  eq("overlay · the strip moves the app's focus", picked.at(-1), 6);
+  const plain = windowed(800, 500);
+  mount(PhotoOnly, { target: plain, props: { groups, index: 3 } });
+  flushSync();
+  eq("photo only · an undecided frame carries nothing at all", plain.querySelectorAll(".stripe").length, 0);
+  plain.remove();
 }
 
 // ---- the stage frames the photograph -----------------------------------------
 
-// The overlay used to hang the image off the bottom of its stage: a grid item's
+// The loupe used to hang the image off the bottom of its stage: a grid item's
 // `max-height: 100%` resolves against its track, and the single implicit row was
 // auto-sized to the photograph, so the ceiling never bit and a 3:2 frame ran 68px
 // past the clip. The image has to sit inside the stage, centred, at any window
@@ -526,8 +515,8 @@ async function loupeFraming() {
 
   for (const [w, h] of windows) {
     for (const [nw, nh] of shapes) {
-      const host = stage(w, h);
-      mount(LoupeOverlay, { target: host, props: { groups, index: 0, onfocus: () => {}, onrating: () => {} } });
+      const host = windowed(w, h);
+      mount(PhotoOnly, { target: host, props: { groups, index: 0 } });
       flushSync();
 
       const box = host.querySelector<HTMLElement>(".stage")!;
@@ -633,9 +622,50 @@ async function loupeFraming() {
     `stopped at ${Math.round(Math.abs(limit) * scale)} of ${Math.round((3000 - box.clientWidth) / 2)} available`,
   );
 
-  app.zoom = false;
-  app.panX = 0;
-  app.panY = 0;
+  app.resetZoom();
+  flushSync();
+
+  // The wheel zooms towards the pointer: the part of the photograph under it
+  // before the turn is the part under it after.
+  const frame = box.getBoundingClientRect();
+  const at = { clientX: frame.left + frame.width / 2 + 100, clientY: frame.top + frame.height / 2 };
+  const wheel = (deltaY: number) =>
+    box.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true, ...at }));
+  const before = img.getBoundingClientRect();
+  const under = (at.clientX - before.left) / before.width;
+  wheel(-300);
+  flushSync();
+  const closer = img.getBoundingClientRect();
+  check(
+    "zoom · the wheel zooms in",
+    app.zoom && closer.width > before.width * 1.2,
+    `fitted ${Math.round(before.width)}, now ${Math.round(closer.width)}`,
+  );
+  check(
+    "zoom · towards the pointer, not the middle",
+    Math.abs((at.clientX - closer.left) / closer.width - under) < 0.005,
+    `was ${under.toFixed(3)} across, now ${((at.clientX - closer.left) / closer.width).toFixed(3)}`,
+  );
+  for (let i = 0; i < 40; i++) wheel(-300);
+  flushSync();
+  eq("zoom · and stops at twice 1:1", Math.round(img.getBoundingClientRect().width), 6000);
+  for (let i = 0; i < 80; i++) wheel(300);
+  flushSync();
+  check(
+    "zoom · wheeling all the way out leaves the zoom",
+    !app.zoom && app.panX === 0 && app.panY === 0,
+    `zoom ${app.zoom}, pan ${app.panX},${app.panY}`,
+  );
+  eq("zoom · back at the fitted size", Math.round(img.getBoundingClientRect().width), Math.round(before.width));
+
+  box.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, ...at }));
+  flushSync();
+  eq("zoom · a double-click goes to 1:1", Math.round(img.getBoundingClientRect().width), 3000);
+  box.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, ...at }));
+  flushSync();
+  check("zoom · and a second one comes back out", !app.zoom, `zoom ${app.zoom}`);
+
+  app.resetZoom();
   host.remove();
 }
 
@@ -650,7 +680,7 @@ async function run() {
   filmstripSmall();
   loupeFirst();
   loupeFirstStates();
-  loupeOverlay();
+  photoOnly();
   await loupeFraming();
 
   const failed = results.filter((r) => !r.pass);

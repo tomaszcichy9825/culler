@@ -177,10 +177,10 @@ Hard requirement: every action reachable without a mouse, and no modal that trap
 | `r` / `j` | keep or drop the RAW / JPEG half (implies a keep) |
 | `u` | clear the verdict, on the whole selection if there is one |
 | `1`–`5`, `0` | star rating / clear it |
-| `Space` | loupe overlay on the focused frame |
+| `Space` | the focused photograph alone, over the whole window; again (or `Esc`) brings everything back |
 | `Tab` | cycle the mode's sub-layouts (`Alt+1–3` jump) |
 | `Shift+C` | compare; the same chord leaves it |
-| `Z` | 1:1 zoom in the loupe |
+| `Z` | 1:1 zoom on the photograph; the wheel or a pinch zooms towards the pointer, a double-click toggles 1:1 |
 | `M` / `C` | move / copy palette: `Enter` does it now, `Shift+Enter` queues it for the apply |
 | `M` or `C`, then `1`–`9` | move/copy to destination slot N, now |
 | `F` | filter palette (by kind, verdict, rating) |

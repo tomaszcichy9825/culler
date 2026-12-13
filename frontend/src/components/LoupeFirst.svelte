@@ -177,6 +177,7 @@
         <span class="chip">Z 1:1</span>
         <span class="chip">C compare</span>
         <span class="chip">Tab grid</span>
+        <span class="chip">Space photo only</span>
       </div>
     </LoupeStage>
 

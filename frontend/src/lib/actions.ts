@@ -1120,6 +1120,7 @@ export function extendFocus(dx: number, dy: number) {
  */
 export function chooseLayout(index: number) {
   if (!shell.setLayout(index)) return;
+  app.full = false;
   if (shell.mode !== "cull") return;
   if (index === LOUPE_FIRST && app.groups.length > 0) {
     app.view = "loupe";
@@ -1194,8 +1195,15 @@ function escape() {
       app.resetZoom();
       return;
     }
+    if (app.full) {
+      app.full = false;
+      return;
+    }
+    // Back to where the photograph was opened from: the table stays the
+    // table, and only loupe-first, which has no grid of its own, hands over
+    // to the contact sheet.
     app.view = "grid";
-    if (shell.mode === "cull") shell.setLayout(CONTACT_SHEET);
+    if (shell.mode === "cull" && shell.layout === LOUPE_FIRST) shell.setLayout(CONTACT_SHEET);
     return;
   }
   // Search comes after the loupe: a result opened full-frame gives the loupe
@@ -1231,13 +1239,29 @@ async function focusTree() {
   tree.focus();
 }
 
+/**
+ * photoOnly is whether the photograph has the whole window. On the contact
+ * sheet and the table the loupe view is exactly that; loupe-first is always in
+ * the loupe view, so there it takes the extra flag.
+ */
+export function photoOnly(): boolean {
+  return shell.mode === "cull" && app.view === "loupe" && (shell.layout !== LOUPE_FIRST || app.full);
+}
+
+/** Space: the photograph alone over the whole window, and back again. */
+function togglePhoto() {
+  if (shell.layout === LOUPE_FIRST) app.full = !app.full;
+  else app.view = app.view === "loupe" ? "grid" : "loupe";
+  app.resetZoom();
+}
+
 function toggleZoom() {
   // The loupe is cull's; from MAP or IMPORT the key must not zoom a loupe the
   // user cannot see (app.view survives a mode switch), and the map zooms with
   // its own − and + keys.
   if (shell.mode !== "cull") return;
   if (app.view !== "loupe") {
-    app.notify(`zoom works in the loupe — ${keyFor("toggle-loupe")} opens it`);
+    app.notify(`zoom needs the photograph up — ${keyFor("toggle-loupe")} shows it`);
     return;
   }
   if (app.zoom) app.resetZoom();
@@ -1484,15 +1508,12 @@ export const ACTIONS: Action[] = [
   { id: "toggle-select", label: "toggle selection", group: SELECT, icon: "▣", when: culling, run: () => app.toggleSelect() },
   {
     id: "toggle-loupe",
-    label: "loupe the focused frame",
+    label: "show only the photograph",
     group: VIEW,
     icon: "◎",
-    note: "the same key closes it again",
-    // Loupe-first already is one, and it is drawn whatever the view says:
-    // flipping the view there changed nothing on screen and left the arrows
-    // stepping a row of a sheet nobody could see.
-    when: () => culling() && shell.layout !== LOUPE_FIRST,
-    run: () => (app.view = app.view === "loupe" ? "grid" : "loupe"),
+    note: "the same key brings everything back",
+    when: culling,
+    run: togglePhoto,
   },
   { id: "select-all", label: "select every frame", group: SELECT, icon: "▦", when: culling, run: () => app.selectAll() },
   {

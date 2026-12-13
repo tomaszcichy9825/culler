@@ -59,7 +59,7 @@ This is code that deletes people's photographs, so:
 | `r` / `j` | keep or drop the RAW / JPEG half, and move on |
 | `u` | clear the verdict, on the whole selection if there is one |
 | `1`–`5`, `0` | star rating / clear |
-| `Space` | loupe · `z` 1:1 zoom · `⇧C` compare |
+| `Space` | photo only, full window · `z` or double-click 1:1 · wheel / pinch zoom · `⇧C` compare |
 | `Tab` | cycle the mode's layouts |
 | `s`, `⌘A` | select, select all |
 | `Enter` | apply — the plan is shown first |

@@ -55,7 +55,7 @@
     "focus-up": "focus up (⇧ extends)",
     "focus-down": "focus down (⇧ extends)",
     "cycle-layout": "cycle layout",
-    zoom: "1:1 zoom (loupe)",
+    zoom: "1:1 zoom (wheel or pinch zooms too)",
     "toggle-select": "toggle selection",
     "select-all": "select all",
     escape: "clear selection / leave loupe",
