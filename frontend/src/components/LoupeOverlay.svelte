@@ -1,10 +1,10 @@
 <script lang="ts">
   // Space, from the grid: the loupe over the top of it.
   //
-  // The same frame the grid had focused, full size, on a scrim — and the grid
-  // still underneath, which is the point of the overlay rather than a screen
-  // of its own. Space or Esc drops back to exactly where the user was, so
-  // looking closely at a frame costs nothing.
+  // The same frame the grid had focused, as large as the window allows: the
+  // photograph runs to the edges of the pane row, with nothing of the grid
+  // showing through to compete with it. Space or Esc drops back to exactly
+  // where the user was, so looking closely at a frame costs nothing.
   //
   // The verdict keys keep working while it is up, so the overlay only draws
   // state: the badge over the image, the rows in the card. The one control it
@@ -62,7 +62,7 @@
 
 <section class="overlay" aria-label="Loupe">
   <div class="row">
-    <LoupeStage {group} padding={0} framed>
+    <LoupeStage {group} padding={0}>
       {#if badge}
         <div class="cluster">
           <div class="verdict-badge {badge.tone}">
@@ -149,7 +149,6 @@
     thumbHeight={62}
     caption={false}
     badges={false}
-    surface={false}
     keyboard={!app.zoom}
   />
 </section>
@@ -165,29 +164,28 @@
     z-index: 20;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 26px 30px 20px;
-    background: var(--scrim-loupe);
+    background: var(--bg-app);
   }
 
   .row {
     flex: 1;
     min-height: 0;
     display: flex;
-    gap: 20px;
   }
 
+  /* A panel on the stage's right edge rather than a card floating beside it:
+     every pixel of margin around it was a pixel the photograph did not get. */
   .card {
     flex: 0 0 268px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 12px;
-    border-radius: 5px;
     background: var(--bg-chrome);
-    border: 1px solid var(--border-strong);
+    border-left: 1px solid var(--border);
     overflow-y: auto;
   }
+
 
   .name {
     font-size: 16px;

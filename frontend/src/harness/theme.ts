@@ -203,7 +203,7 @@ const groups: GroupDTO[] = [
 // ---- the audit ----------------------------------------------------------------
 
 /** Values that mean the same thing in both themes, so finding one is not a bug. */
-const SHARED = new Set(["--font-mono", "--font-sans", "--scrim-loupe", "--absent-wash"]);
+const SHARED = new Set(["--font-mono", "--font-sans", "--absent-wash"]);
 
 let darkOnly = new Set<string>();
 /** Which token a dark-only value came from, so a failure names it. */

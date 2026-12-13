@@ -188,3 +188,19 @@ Decisions made after the spec was extracted; these override DESIGN-SPEC.md where
   goes under Other. A status-bar hint that does not fit is left out rather than cut mid-word. The
   title bar shows the last three path segments behind an ellipsis, with the full path on the
   title, because the folder you are in is the end of the path.
+
+- **2026-12-13 — The loupe overlay is opaque and runs to the edges.** 2b drew it on
+  `--scrim-loupe` at 82% with `26px 30px 20px` of padding, a framed stage and a floating card, so
+  the grid showed through behind the photograph and the photograph gave up a margin on every
+  side. The overlay now sits on `--bg-app` with no padding, the stage is unframed, the 268px card
+  is a panel on the right edge with one left border, and the filmstrip takes the same surface it
+  has in loupe-first. At 1280×800 a 3:2 frame is about a quarter larger. `--scrim-loupe` and the
+  stage's `framed` option had no other user and are gone.
+
+- **2026-12-13 — The move palette says each thing once.** 6b's policy chip row had grown to four
+  chips and the footer to a hint line, three per-file `from → to` lines, a line of keys and the
+  buttons. The per-file lines repeated the folder above them with a file name appended; the hint
+  repeated the two buttons. There is now one chip (the move's warning, with the undo key, or the
+  copy's reassurance), one `Lands in` line and the button row. The keys that act on a remembered
+  destination moved to the Destinations heading, and `0 clears the queued route` shows only when
+  one of the frames has a route queued.

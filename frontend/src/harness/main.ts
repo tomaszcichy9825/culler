@@ -443,8 +443,8 @@ function loupeOverlay() {
 
   const overlay = host.querySelector<HTMLElement>(".overlay")!;
   const style = getComputedStyle(overlay);
-  eq("overlay · sits on the loupe scrim", style.backgroundColor, "rgba(9, 10, 12, 0.82)");
-  eq("overlay · padding", `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom}`, "26px 30px 20px");
+  check("overlay · is opaque, so no grid shows through", !style.backgroundColor.startsWith("rgba"), style.backgroundColor);
+  eq("overlay · runs to the edges", `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom}`, "0px 0px 0px");
   check("overlay · covers its parent", style.position === "absolute", style.position);
 
   const card = host.querySelector<HTMLElement>(".card")!;
@@ -499,9 +499,8 @@ function loupeOverlay() {
 // from; it cares that the element reports 3000×2000.
 /**
  * inner is the box an image actually has to fit inside: the element's rectangle
- * less its border and its padding. The overlay's stage is framed and 1b's is
- * padded, and measuring either against `getBoundingClientRect` would call a
- * correctly sized image two pixels short.
+ * less its border and its padding. 1b's stage is padded, and measuring it
+ * against `getBoundingClientRect` would call a correctly sized image short.
  */
 function inner(el: HTMLElement): DOMRect {
   const r = el.getBoundingClientRect();
