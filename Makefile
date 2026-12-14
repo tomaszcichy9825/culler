@@ -9,7 +9,7 @@ WAILS3 := $(shell command -v wails3 2>/dev/null || echo $(GOBIN)/wails3)
 # children still need GOBIN on PATH.
 export PATH := $(PATH):$(GOBIN)
 
-.PHONY: all build build-libraw test-libraw vet-libraw libraw-check dev run test test-race fuzz vet fmt check clean package release tools icons help
+.PHONY: all build build-libraw test-libraw vet-libraw libraw-check dev run test test-race fuzz vet fmt check clean install package release tools icons help
 
 # LibRaw is the optional tier-3 demosaicer: full-resolution 1:1 zoom on RAW-only
 # frames, behind the `libraw` build tag so the default build stays pure Go, MIT,
@@ -79,6 +79,18 @@ package: ## production package for this platform (unsigned)
 	"$(WAILS3)" package
 
 release: package ## local unsigned release artefact for this platform
+
+# The first code-signing identity in the keychain, by hash, or nothing. A real
+# identity rather than the packager's ad-hoc one keeps the folder permissions
+# macOS has granted from being asked for again after every rebuild.
+SIGN_ID ?= $(shell security find-identity -v -p codesigning 2>/dev/null | awk 'NR == 1 && $$2 ~ /^[0-9A-F]+$$/ {print $$2}')
+
+install: ## macOS: package, then put culler.app in /Applications
+	@! pgrep -qf '/Applications/culler.app/Contents/MacOS/culler' || { \
+		echo "culler is running from /Applications. Quit it first."; exit 1; }
+	"$(WAILS3)" package
+	ditto bin/culler.app /Applications/culler.app
+	@if [ -n "$(SIGN_ID)" ]; then codesign --force --sign "$(SIGN_ID)" /Applications/culler.app; fi
 
 clean: ## remove build outputs
 	rm -rf bin frontend/dist

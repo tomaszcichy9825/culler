@@ -91,6 +91,7 @@ Go 1.23+ and Node 22:
 ```sh
 make tools    # installs the wails3 CLI
 make package  # builds the app for the host platform
+make install  # macOS: packages, then puts culler.app in /Applications
 ```
 
 ## Status

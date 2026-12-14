@@ -4,17 +4,17 @@
         <key>CFBundlePackageType</key>
             <string>APPL</string>
         <key>CFBundleName</key>
-            <string>My Product</string>
+            <string>culler</string>
         <key>CFBundleExecutable</key>
             <string>culler</string>
         <key>CFBundleIdentifier</key>
             <string>com.tomaszcichy9825.culler</string>
         <key>CFBundleVersion</key>
-            <string>0.1.0</string>
+            <string>0.6.1</string>
         <key>CFBundleGetInfoString</key>
-            <string>This is a comment</string>
+            <string>Keyboard-driven RAW+JPEG culling</string>
         <key>CFBundleShortVersionString</key>
-            <string>0.1.0</string>
+            <string>0.6.1</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>CFBundleIconName</key>
@@ -24,6 +24,6 @@
         <key>NSHighResolutionCapable</key>
             <string>true</string>
         <key>NSHumanReadableCopyright</key>
-            <string>© 2026, My Company</string>
+            <string>© 2026, Tomasz Cichy</string>
     </dict>
 </plist>

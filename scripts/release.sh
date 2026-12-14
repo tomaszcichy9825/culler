@@ -44,6 +44,10 @@ perl -pi -e "s/\"file_version\": \"[0-9.]+\"/\"file_version\": \"$VERSION\"/; s/
 # the bundle identity instead.
 perl -pi -e "if (/name=\"com\\.tomaszcichy9825\\.culler\"/) { s/(assemblyIdentity[^>]*version=)\"[0-9.]+\"/\${1}\"$VERSION\"/ }" build/windows/wails.exe.manifest
 
+# The macOS bundle reads its version from these, not from config.yml: left
+# out, every DMG up to v0.6.1 called itself 0.1.0.
+perl -0pi -e "s/(<key>CFBundle(?:ShortVersionString|Version)<\\/key>\\s*<string>)[0-9.]+/\${1}$VERSION/g" build/darwin/Info.plist build/darwin/Info.dev.plist
+
 git commit -am "Release $TAG"
 git push -u origin "$BRANCH"
 gh pr create --title "Release $TAG" --body "Version bump for $TAG. Tag follows the merge."
