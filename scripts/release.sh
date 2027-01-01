@@ -48,6 +48,10 @@ perl -pi -e "if (/name=\"com\\.tomaszcichy9825\\.culler\"/) { s/(assemblyIdentit
 # out, every DMG up to v0.6.1 called itself 0.1.0.
 perl -0pi -e "s/(<key>CFBundle(?:ShortVersionString|Version)<\\/key>\\s*<string>)[0-9.]+/\${1}$VERSION/g" build/darwin/Info.plist build/darwin/Info.dev.plist
 
+# The Linux packages read theirs from here: left out, every .deb up to v0.7.0
+# called itself 0.1.0, so apt never saw an upgrade.
+perl -pi -e "s/^version: \"[0-9.]+\"/version: \"$VERSION\"/" build/linux/nfpm/nfpm.yaml
+
 git commit -am "Release $TAG"
 git push -u origin "$BRANCH"
 gh pr create --title "Release $TAG" --body "Version bump for $TAG. Tag follows the merge."

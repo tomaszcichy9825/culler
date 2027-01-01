@@ -82,8 +82,6 @@ The extension lists are config-driven, so unknown formats can be added without a
 
 Grab the latest [release](https://github.com/tomaszcichy9825/culler/releases): a macOS DMG (Apple Silicon), a Windows installer, or a Linux AppImage/deb. One binary, no runtime dependencies.
 
-> macOS builds are not yet notarised: right-click → Open on first launch.
-
 ### Build from source
 
 Go 1.23+ and Node 22:
