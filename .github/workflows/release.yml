@@ -52,10 +52,31 @@ jobs:
       - name: Package
         run: wails3 package
 
-      # Unsigned for now. When APPLE_CERT_P12 / APPLE_CERT_PASSWORD /
-      # APPLE_NOTARY_* secrets exist, add codesign + notarytool steps here
-      # before the DMG is created.
-      #
+      # No fallback to an unsigned DMG: a missing or expired secret fails the
+      # release here rather than shipping a build Gatekeeper refuses to open.
+      - name: Sign app (macOS)
+        if: runner.os == 'macOS'
+        env:
+          CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 7200 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -f pkcs12 -k "$KEYCHAIN" \
+            -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          # Without this codesign waits on a password dialog nobody can see.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          codesign --force --options runtime --timestamp \
+            --sign "Developer ID Application" bin/culler.app
+          codesign --verify --deep --strict bin/culler.app
+
       # The DMG stages OUTSIDE dist: the staging folder holds an /Applications
       # symlink, and the artefact upload would follow it into the runner's
       # entire Applications directory.
@@ -63,11 +84,29 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           STAGE="$RUNNER_TEMP/dmg"
+          DMG="dist/culler-${GITHUB_REF_NAME}-macos-arm64.dmg"
           mkdir -p "$STAGE" dist
           cp -R bin/culler.app "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
-          hdiutil create -volname culler -srcfolder "$STAGE" -ov -format UDZO \
-            "dist/culler-${GITHUB_REF_NAME}-macos-arm64.dmg"
+          hdiutil create -volname culler -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          codesign --timestamp --sign "Developer ID Application" "$DMG"
+
+      # notarytool can exit 0 on a rejected submission; stapling then fails,
+      # because Apple issued no ticket.
+      - name: Notarise DMG (macOS)
+        if: runner.os == 'macOS'
+        env:
+          NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER }}
+        run: |
+          DMG="dist/culler-${GITHUB_REF_NAME}-macos-arm64.dmg"
+          printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/notary.p8" \
+            --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait --timeout 1h
+          rm "$RUNNER_TEMP/notary.p8"
+          xcrun stapler staple "$DMG"
+          spctl -a -t open --context context:primary-signature -v "$DMG"
 
       # Named the way the DMG is: culler-<tag>-<platform>[-installer].<ext>.
       # Prefixing the packager's own filename instead produced

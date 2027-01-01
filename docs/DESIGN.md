@@ -500,8 +500,9 @@ GitHub Actions, two workflows:
 **`release.yml`** — on tag push matching `v*`:
 - Matrix: `macos-latest` (arm64 + amd64), `windows-latest` (amd64), `ubuntu-latest` (amd64).
 - Each leg: install Go + Node + wails3 CLI, `wails3 package` for its platform.
-- macOS: `.dmg` (unsigned until an Apple Developer account is set up; signing + notarisation
-  step is stubbed behind a repo secret check so it activates when `APPLE_CERT` secrets exist).
+- macOS: `.dmg`, signed with Developer ID and notarised. Needs the repo secrets `APPLE_CERT_P12`
+  (base64), `APPLE_CERT_PASSWORD`, `APPLE_NOTARY_KEY`, `APPLE_NOTARY_KEY_ID` and
+  `APPLE_NOTARY_ISSUER`; the release fails without them rather than shipping unsigned.
 - Windows: NSIS installer, unsigned for now with a documented SmartScreen workaround.
 - Linux: AppImage.
 - Artefacts uploaded to a **draft** GitHub release for the tag; publishing is manual.
